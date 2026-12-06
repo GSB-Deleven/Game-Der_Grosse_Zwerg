@@ -19,6 +19,7 @@ const HELD = { name: 'Der Grosse Zwerg', hoehe: 0.75 };
 const HOCH_OBEN = new Set(['obstbaum', 'regal']); // hier muss er sich strecken
 const REDE_WUENSCHE = new Set(['mut', 'reden']);  // werden durch Reden erfüllt
 // Bild in der Wunsch-Blase, wenn es nicht gleich heisst wie der Wunsch
+const TUER_RAND = 8; // Punkte: so weit neben einer Tür zählt man schon als «drin»
 const WUNSCH_BILD = { mut: 'herz', reden: 'ausruf', huehner: 'huhn0', suchen: 'lupe' };
 
 export class Welt extends Phaser.Scene {
@@ -92,6 +93,12 @@ export class Welt extends Phaser.Scene {
     this.game.events.emit('traegt', this.traegt);
 
     this.pfeil = this.add.image(0, 0, 'pfeil').setDepth(100000).setVisible(false);
+    // Am Bildschirmrand zeigt ein kleines Bild neben dem Pfeil, was dort wartet (z. B. ein Huhn)
+    this.pfeilBildHuhn = this.add.image(0, 3, 'huhn0').setOrigin(0.5, 0.5);
+    this.pfeilBild = this.add.container(0, 0, [
+      this.add.circle(0, 0, 10, 0xffffff, 0.95).setStrokeStyle(2, 0xf2c94c),
+      this.pfeilBildHuhn,
+    ]).setDepth(100000).setVisible(false);
     this.cameras.main.fadeIn(400);
     spieleMusik(this.karte.musik || 'dorf');
 
@@ -788,6 +795,7 @@ export class Welt extends Phaser.Scene {
     this.heldSchatten = this.add.image(x, y, 'bodenschatten').setScale(0.8).setDepth(-60);
     this.held = this.physics.add.sprite(x, y, 'held_unten_steh0').setOrigin(0.5, 46 / 48);
     this.held.body.setSize(12, 7).setOffset(10, 39);
+    this.ausgangGesperrt = !!this.ausgangHier();
     this.held.setCollideWorldBounds(true);
     this.physics.add.collider(this.held, this.sperre);
 
@@ -1127,11 +1135,21 @@ export class Welt extends Phaser.Scene {
     else { this.blick = dy < 0 ? 'oben' : 'unten'; this.held.setFlipX(false); }
   }
 
+  // Tür oder Eingang betreten. Die Fläche ist grösser als die Tür-Kachel (TUER_RAND Punkte rundherum),
+  // damit man nicht genau in die schmale Lücke treffen muss: an die Hauswand neben der Tür laufen reicht.
+  // Nach dem Ankommen zählt eine Tür erst, wenn man einmal ganz von ihr weg war (sonst Ping-Pong).
+  ausgangHier() {
+    const fx = this.held.x, fy = this.held.y - 3;
+    return this.ausgangsFelder.find((e) => e.karte
+      && fx > e.x * KACHEL - TUER_RAND && fx < (e.x + 1) * KACHEL + TUER_RAND
+      && fy > e.y * KACHEL - TUER_RAND && fy < (e.y + 1) * KACHEL + TUER_RAND);
+  }
+
   pruefeAusgang() {
     if (this.wechselt || this.zwischenszene) return;
-    const f = this.heldFeld();
-    const a = this.ausgangsFelder.find((e) => e.x === f.x && e.y === f.y);
-    if (!a || !a.karte) return;
+    const a = this.ausgangHier();
+    if (this.ausgangGesperrt) { if (!a) this.ausgangGesperrt = false; return; }
+    if (!a) return;
     this.wechselt = true;
     spiele('tuer');
     this.held.setVelocity(0, 0);
@@ -1268,6 +1286,8 @@ export class Welt extends Phaser.Scene {
     }
     const text = (!figur.gesprochen && d.neckt ? `${d.neckt} ` : '') + d.sagt;
     figur.gesprochen = true;
+    // Hühnersuche merken, damit der Pfeil auch später noch zu den Hühnern zeigt
+    if (d.wunsch === 'huehner' && this.stand.fortschritt[figur.id] === undefined) this.stand.fortschritt[figur.id] = 0;
     this.letzterWunsch = figur;
     if (figur.blase) this.tweens.add({ targets: figur.blase, scale: 1.3, duration: 150, yoyo: true });
     return this.sage(sprecher, text);
@@ -1761,6 +1781,12 @@ export class Welt extends Phaser.Scene {
       const quelle = naechste(this.dinge.filter((d) => d.typ === 'quelle' && d.gibt === fremd.wunsch));
       if (quelle) return ziel(quelle);
     }
+    // Hühnersuche angefangen (auch nach einem Ortswechsel oder Gespräch mit jemand anderem): weiter zu den Hühnern
+    if (!lw) {
+      const huhn = naechste(this.huehner.filter((h) => h.frei && h.besitzer && !this.istErfuellt(h.besitzer.id)
+        && this.stand.fortschritt[h.besitzer.id] !== undefined).map((h) => ({ h, bild: h.s })));
+      if (huhn) return this.huhnZiel(huhn.h);
+    }
     // Pflicht-Aufgaben zuerst, freiwillige (zusatz) danach
     const pflicht = offen.filter((d) => !d.daten?.zusatz);
     const n = naechste(pflicht.length ? pflicht : offen);
@@ -1820,21 +1846,27 @@ export class Welt extends Phaser.Scene {
 
   aktualisierePfeil(zeit) {
     const ziel = this.pfeilZiel();
-    if (!ziel) { this.pfeil.setVisible(false); return; }
+    if (!ziel) { this.pfeil.setVisible(false); this.pfeilBild.setVisible(false); return; }
     const cam = this.cameras.main.worldView;
     const zielX = ziel.x, zielY = ziel.y - ziel.hoch - 12;
     const rand = 10;
     const imBild = zielX > cam.x + rand && zielX < cam.right - rand && zielY > cam.y + rand && zielY < cam.bottom - rand;
     this.pfeil.setVisible(true);
+    this.pfeilBild.setVisible(!imBild && !!ziel.huhn);
     if (imBild) {
       this.pfeil.setRotation(0).setScale(0.8).setAlpha(0.95);
       this.pfeil.setPosition(zielX, zielY + Math.sin(zeit / 180) * 3);
     } else {
       const winkel = Math.atan2(ziel.y - 10 - this.held.y, ziel.x - this.held.x);
-      const px = Phaser.Math.Clamp(cam.centerX + Math.cos(winkel) * 400, cam.x + 12, cam.right - 12);
-      const py = Phaser.Math.Clamp(cam.centerY + Math.sin(winkel) * 400, cam.y + 12, cam.bottom - 12);
-      const puls = 1 + Math.sin(zeit / 150) * 0.08;
-      this.pfeil.setPosition(px, py).setRotation(winkel - Math.PI / 2).setScale(0.9 * puls).setAlpha(0.9);
+      const px = Phaser.Math.Clamp(cam.centerX + Math.cos(winkel) * 400, cam.x + 14, cam.right - 14);
+      const py = Phaser.Math.Clamp(cam.centerY + Math.sin(winkel) * 400, cam.y + 14, cam.bottom - 14);
+      const puls = 1 + Math.sin(zeit / 150) * 0.1;
+      // am Rand grösser als über einem Ziel, damit Kinder ihn sicher sehen
+      this.pfeil.setPosition(px, py).setRotation(winkel - Math.PI / 2).setScale(1.3 * puls).setAlpha(1);
+      if (ziel.huhn) {
+        this.pfeilBild.setPosition(px - Math.cos(winkel) * 19, py - Math.sin(winkel) * 19).setScale(puls);
+        this.pfeilBildHuhn.setFlipX(Math.cos(winkel) < 0).setTexture(Math.floor(zeit / 200) % 2 ? 'huhn1' : 'huhn0');
+      }
     }
   }
 }

@@ -50,7 +50,7 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   `SPIEL_URL=http://localhost:4173/Game-Der_Grosse_Zwerg/ node tests/durchlauf.mjs`
   → Löser spielt wie ein Kind (folgt dem Pfeil) durch Kapitel 1–5, Abspann und alle Missionen (~12 Min.).
   `KAPITEL=6` = nur Missionen. `node tests/controller.mjs` (gleiche SPIEL_URL) prüft den Weg nur mit Controller,
-  `node tests/cloud.mjs` den Cloud-Speicher,
+  `node tests/cloud.mjs` den Cloud-Speicher, `node tests/tueren.mjs` Türen und Hühner-Pfeil (~1 Min.),
   `node tests/zusatz.mjs` die freiwilligen Orte mit altem Spielstand (~8 Min.). Bildschirmfotos in `test-bilder/`. Hänger-Erkennung nach 90 s mit Foto `fehler.png`.
 - Im Browser: `?kapitel=N` springt in ein Kapitel, `?schnell` verkürzt Wartezeiten.
 - Bekannt: Einmal hing der Löser im dunklen Wald (Kapitel 3), danach nicht mehr reproduzierbar.
@@ -79,6 +79,10 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   `haus_stube`, `haus_hedda`) und die Zwergenmine (`mine`) im Dorf; Ehrengarde kommt vom Zuhause zurück ins Dorf
   (Ausgang `nurWennFertig`). Der Pfeil merkt sich Wünsche über Türen hinweg (`fremderWunsch`).
   Test: `node tests/zusatz.mjs` (alter Ehrengarde-Spielstand → Dorf, Häuser, Mine).
+
+- Familientest 2 (Dez. 2026): Türen zählen schon `TUER_RAND` (8) Punkte neben der Tür-Kachel (`ausgangHier()`),
+  nach dem Ankommen erst wieder, wenn man weg war (`ausgangGesperrt`). Hühnersuche bleibt nach Ortswechsel im Pfeil
+  (`fortschritt[id] = 0` beim Auftrag), Randpfeil ist grösser und zeigt ein Huhn-Bild (`pfeilBild`).
 
 ## Offene Ideen
 - Issue #20: weitere Missionen (Mühle nach Sturm reparieren, Troll mit Zahnweh, Nebel im Wald/Laternen,
