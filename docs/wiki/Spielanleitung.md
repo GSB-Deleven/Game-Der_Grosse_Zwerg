@@ -34,6 +34,10 @@
 
 Es gibt keine Gegner, man kann nichts falsch machen und nichts verlieren.
 
+## Der gelbe Pfeil
+- Zeigt immer zur nächsten Aufgabe. Ist sie ausserhalb des Bildes, steht der Pfeil am Bildschirmrand, daneben ein Bild, was dort wartet (Huhn, Apfel, Buch ...).
+- Bei «selber suchen» (Blumen-Farben, Teddy) kommt der Pfeil erst nach einer falschen Farbe oder nach 20 Sekunden.
+
 ## Spielstände
 - Das Spiel **speichert automatisch** (nach jedem Herz und bei jedem Ortswechsel) – inklusive Ort und Position.
 - Im **Menü** (Esc oder ⏸ oben rechts) gibt es zusätzlich **Speichern**.

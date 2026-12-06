@@ -19,6 +19,7 @@ const HELD = { name: 'Der Grosse Zwerg', hoehe: 0.75 };
 const HOCH_OBEN = new Set(['obstbaum', 'regal']); // hier muss er sich strecken
 const REDE_WUENSCHE = new Set(['mut', 'reden']);  // werden durch Reden erfüllt
 // Bild in der Wunsch-Blase, wenn es nicht gleich heisst wie der Wunsch
+const SELBER_SUCHEN_HILFE = 20000; // ms: so lange darf man selber suchen, dann hilft der Pfeil doch
 const TUER_RAND = 8; // Punkte: so weit neben einer Tür zählt man schon als «drin»
 const WUNSCH_BILD = { mut: 'herz', reden: 'ausruf', huehner: 'huhn0', suchen: 'lupe' };
 
@@ -93,8 +94,8 @@ export class Welt extends Phaser.Scene {
     this.game.events.emit('traegt', this.traegt);
 
     this.pfeil = this.add.image(0, 0, 'pfeil').setDepth(100000).setVisible(false);
-    // Am Bildschirmrand zeigt ein kleines Bild neben dem Pfeil, was dort wartet (z. B. ein Huhn)
-    this.pfeilBildHuhn = this.add.image(0, 3, 'huhn0').setOrigin(0.5, 0.5);
+    // Am Bildschirmrand zeigt ein kleines Bild neben dem Pfeil, was dort wartet (Huhn, Essen, Buch, Tür ...)
+    this.pfeilBildHuhn = this.add.image(0, 0, 'huhn0').setOrigin(0.5, 0.5);
     this.pfeilBild = this.add.container(0, 0, [
       this.add.circle(0, 0, 10, 0xffffff, 0.95).setStrokeStyle(2, 0xf2c94c),
       this.pfeilBildHuhn,
@@ -1286,6 +1287,7 @@ export class Welt extends Phaser.Scene {
     }
     const text = (!figur.gesprochen && d.neckt ? `${d.neckt} ` : '') + d.sagt;
     figur.gesprochen = true;
+    figur.wunschSeit = this.time.now;
     // Hühnersuche merken, damit der Pfeil auch später noch zu den Hühnern zeigt
     if (d.wunsch === 'huehner' && this.stand.fortschritt[figur.id] === undefined) this.stand.fortschritt[figur.id] = 0;
     this.letzterWunsch = figur;
@@ -1769,7 +1771,9 @@ export class Welt extends Phaser.Scene {
       const ort = naechste(this.suche.orte.filter((o) => !o.geprueft));
       return ort ? ziel(ort) : null;
     }
-    if (lw && this.wunschVon(this.letzterWunsch).selberSuchen && !this.letzterWunsch.falschGebracht && !this.istErfuellt(this.letzterWunsch.id)) return null;
+    // Selber suchen (Farben, Teddy): zuerst ohne Pfeil. Hilft erst nach einer falschen Farbe oder nach 20 Sekunden.
+    if (lw && this.wunschVon(this.letzterWunsch).selberSuchen && !this.letzterWunsch.falschGebracht && !this.istErfuellt(this.letzterWunsch.id)
+      && this.time.now - (this.letzterWunsch.wunschSeit ?? -Infinity) < SELBER_SUCHEN_HILFE) return null;
     if (lw && !this.istErfuellt(this.letzterWunsch.id) && !REDE_WUENSCHE.has(lw)) {
       const quelle = naechste(this.dinge.filter((d) => d.typ === 'quelle' && d.gibt === lw));
       if (quelle) return ziel(quelle);
@@ -1844,6 +1848,15 @@ export class Welt extends Phaser.Scene {
     return null;
   }
 
+  // Welches Bild neben den Randpfeil kommt: was man dort findet oder wer dort etwas braucht
+  pfeilBildFuer(ziel, zeit) {
+    let bild = null;
+    if (ziel.huhn) bild = Math.floor(zeit / 200) % 2 ? 'huhn1' : 'huhn0';
+    else if (ziel.ding?.typ === 'quelle' && ziel.ding.gibt) bild = ziel.ding.gibt;
+    else if (ziel.ding) { const w = this.wunschVon(ziel.ding).wunsch; if (w) bild = WUNSCH_BILD[w] || w; }
+    return bild && this.textures.exists(bild) ? bild : null;
+  }
+
   aktualisierePfeil(zeit) {
     const ziel = this.pfeilZiel();
     if (!ziel) { this.pfeil.setVisible(false); this.pfeilBild.setVisible(false); return; }
@@ -1852,7 +1865,8 @@ export class Welt extends Phaser.Scene {
     const rand = 10;
     const imBild = zielX > cam.x + rand && zielX < cam.right - rand && zielY > cam.y + rand && zielY < cam.bottom - rand;
     this.pfeil.setVisible(true);
-    this.pfeilBild.setVisible(!imBild && !!ziel.huhn);
+    const bild = imBild ? null : this.pfeilBildFuer(ziel, zeit);
+    this.pfeilBild.setVisible(!!bild);
     if (imBild) {
       this.pfeil.setRotation(0).setScale(0.8).setAlpha(0.95);
       this.pfeil.setPosition(zielX, zielY + Math.sin(zeit / 180) * 3);
@@ -1863,9 +1877,12 @@ export class Welt extends Phaser.Scene {
       const puls = 1 + Math.sin(zeit / 150) * 0.1;
       // am Rand grösser als über einem Ziel, damit Kinder ihn sicher sehen
       this.pfeil.setPosition(px, py).setRotation(winkel - Math.PI / 2).setScale(1.3 * puls).setAlpha(1);
-      if (ziel.huhn) {
+      if (bild) {
         this.pfeilBild.setPosition(px - Math.cos(winkel) * 19, py - Math.sin(winkel) * 19).setScale(puls);
-        this.pfeilBildHuhn.setFlipX(Math.cos(winkel) < 0).setTexture(Math.floor(zeit / 200) % 2 ? 'huhn1' : 'huhn0');
+        this.pfeilBildHuhn.setTexture(bild).setFlipX(!!ziel.huhn && Math.cos(winkel) < 0);
+        const q = this.pfeilBildHuhn;
+        q.setScale(Math.min(1, 14 / Math.max(q.frame.width, q.frame.height)));
+        q.setY(ziel.huhn ? 2 : 0);
       }
     }
   }

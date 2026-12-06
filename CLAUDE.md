@@ -82,7 +82,8 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
 
 - Familientest 2 (Dez. 2026): Türen zählen schon `TUER_RAND` (8) Punkte neben der Tür-Kachel (`ausgangHier()`),
   nach dem Ankommen erst wieder, wenn man weg war (`ausgangGesperrt`). Hühnersuche bleibt nach Ortswechsel im Pfeil
-  (`fortschritt[id] = 0` beim Auftrag), Randpfeil ist grösser und zeigt ein Huhn-Bild (`pfeilBild`).
+  (`fortschritt[id] = 0` beim Auftrag), Randpfeil ist grösser und zeigt bei jeder Aufgabe
+  ein Bild, was dort wartet (`pfeilBildFuer()`). «Selber suchen» bekommt den Pfeil nach 20 s (`SELBER_SUCHEN_HILFE`).
 
 ## Offene Ideen
 - Issue #20: weitere Missionen (Mühle nach Sturm reparieren, Troll mit Zahnweh, Nebel im Wald/Laternen,

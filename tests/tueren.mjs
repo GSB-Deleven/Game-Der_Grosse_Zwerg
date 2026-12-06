@@ -19,6 +19,19 @@ await page.waitForFunction(() => window.spiel?.scene.isActive('Welt') && window.
 await warte(1500);
 const welt = () => page.evaluate(() => window.spiel.scene.getScene('Welt').kartenName);
 pruefe(await welt() === 'dorf', 'Start im Dorf');
+// Randpfeil allgemein: weit weg von allen Aufgaben zeigt er am Rand mit einem Bild, was dort wartet
+await page.evaluate(() => {
+  const w = window.spiel.scene.getScene('Welt');
+  w.held.setPosition(40 * 16 + 8, 27 * 16);
+  w.held.body.reset(w.held.x, w.held.y);
+});
+await warte(800);
+const rand = await page.evaluate(() => {
+  const w = window.spiel.scene.getScene('Welt');
+  return { pfeil: w.pfeil.visible, bild: w.pfeilBild.visible ? w.pfeilBildHuhn.texture.key : null };
+});
+pruefe(rand.pfeil && !!rand.bild, `Randpfeil mit Bild bei einer normalen Aufgabe (${rand.bild})`);
+await page.screenshot({ path: `${BILDER}/randpfeil-aufgabe.png` });
 await page.screenshot({ path: `${BILDER}/tueren-dorf.png` });
 
 // Zur Küchen-Tür (Ausgang 3) laufen, aber 7 Punkte neben der Mitte: der Körper passt nicht in die Lücke
