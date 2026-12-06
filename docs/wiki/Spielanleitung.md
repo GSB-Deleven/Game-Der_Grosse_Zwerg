@@ -38,6 +38,7 @@ Es gibt keine Gegner, man kann nichts falsch machen und nichts verlieren.
 - Das Spiel **speichert automatisch** (nach jedem Herz und bei jedem Ortswechsel) – inklusive Ort und Position.
 - Im **Menü** (Esc oder ⏸ oben rechts) gibt es zusätzlich **Speichern**.
 - Einen Spielstand löschen: auf der Spielstand-Karte das rote **✕** antippen und bestätigen.
+- Name oder Bild ändern: auf der Spielstand-Karte den blauen **✎** antippen (Tastatur **E**, Controller **Y**). Der Fortschritt bleibt.
 - Ist das Spiel durchgespielt, zeigt die Karte **👑 Geschafft!**
 - Die Spielstände liegen **im Browser des Geräts** und bleiben nach dem Schliessen erhalten.
 - **Im Claude-Artefakt** kommt eine Kopie in die **Cloud** (private Datenbank im Claude-Konto). Gespeichert wird immer zuerst auf dem Gerät, auch ohne Internet; sobald Internet da ist, wird abgeglichen. Pro Platz gewinnt der neuere Stand. So hat man auf jedem Gerät dieselben Spielstände, und neue Versionen des Spiels ändern daran nichts.

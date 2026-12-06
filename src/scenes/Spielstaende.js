@@ -67,6 +67,7 @@ export class Spielstaende extends Phaser.Scene {
     taste(['ENTER', 'SPACE'], () => this.bestaetige());
     taste(['ESC', 'BACKSPACE'], () => this.zurueck());
     taste(['DELETE', 'X'], () => this.loescheFokus());
+    taste(['E'], () => this.aendereFokus());
     this.input.gamepad?.on('down', (pad, knopf) => {
       if (this.namensFeld) return;
       if (knopf.index === 14) this.schritt(-1);
@@ -74,6 +75,7 @@ export class Spielstaende extends Phaser.Scene {
       else if (knopf.index === 0 || knopf.index === 9) this.bestaetige();
       else if (knopf.index === 1 || knopf.index === 8) this.zurueck();
       else if (knopf.index === 2) this.loescheFokus();
+      else if (knopf.index === 3) this.aendereFokus();
     });
     this.stickSperre = 0;
   }
@@ -104,6 +106,15 @@ export class Spielstaende extends Phaser.Scene {
   zurueck() {
     if (this.dialog) { this.dialog.steuerung?.zurueck(); return; }
     this.scene.start('Titel');
+  }
+
+  aendereFokus(nummer = this.fokusPlatz) {
+    if (this.dialog) return;
+    const stand = ladePlatz(nummer);
+    if (!stand) return;
+    this.fokusPlatz = nummer;
+    spiele('knopf');
+    this.neuesSpiel(nummer, stand);
   }
 
   loescheFokus() {
@@ -200,6 +211,16 @@ export class Spielstaende extends Phaser.Scene {
       weg.setSize(40, 40).setInteractive({ useHandCursor: true });
       weg.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); spiele('knopf'); this.frageLoeschen(nummer, stand); });
       c.add(weg);
+
+      // Ändern (Bild und Name), links neben dem Löschen
+      const aendern = this.add.container(b / 2 - 72, -h / 2 + 26);
+      const ag = this.add.graphics();
+      ag.fillStyle(0x3f6fb0, 1).fillCircle(0, 0, 18);
+      aendern.add(ag);
+      aendern.add(this.add.text(0, 1, '✎', { fontFamily: 'sans-serif', fontSize: '24px', color: '#ffffff' }).setOrigin(0.5));
+      aendern.setSize(40, 40).setInteractive({ useHandCursor: true });
+      aendern.on('pointerdown', (p, lx, ly, ev) => { ev.stopPropagation(); this.aendereFokus(nummer); });
+      c.add(aendern);
     } else {
       const plus = this.add.text(0, -30, '+', stil(110, '#8a8296')).setOrigin(0.5);
       c.add(plus);
@@ -278,11 +299,14 @@ export class Spielstaende extends Phaser.Scene {
     zeige();
   }
 
-  neuesSpiel(nummer) {
+  // Neues Spiel anlegen, oder mit `vorhanden` einen bestehenden Spielstand ändern (nur Bild und Name,
+  // der Fortschritt bleibt)
+  neuesSpiel(nummer, vorhanden = null) {
     const c = this.dialogRahmen(760, 400);
-    c.add(this.add.text(0, -160, 'Neues Spiel – wähle ein Bild', stil(32, '#f2c94c')).setOrigin(0.5));
-    let gewaehlt = 'held';
-    let name = PLATZ_BILDER[gewaehlt];
+    const titel = vorhanden ? 'Spielstand ändern' : 'Neues Spiel – wähle ein Bild';
+    c.add(this.add.text(0, -160, titel, stil(32, '#f2c94c')).setOrigin(0.5));
+    let gewaehlt = vorhanden && PLATZ_BILDER[vorhanden.bild] ? vorhanden.bild : 'held';
+    let name = vorhanden ? vorhanden.name : PLATZ_BILDER[gewaehlt];
     const nameText = this.add.text(0, 60, name, stil(40)).setOrigin(0.5);
     const rahmen = [];
     const bilder = Object.keys(PLATZ_BILDER);
@@ -317,14 +341,20 @@ export class Spielstaende extends Phaser.Scene {
       }));
     const abbrechen = () => this.schliesseDialog();
     const los = () => {
+      if (vorhanden) {
+        speicherePlatz(nummer, { ...vorhanden, name, bild: gewaehlt });
+        this.schliesseDialog();
+        this.zeigePlaetze();
+        return;
+      }
       const stand = leererSpielstand(name, gewaehlt);
       speicherePlatz(nummer, stand);
       this.schliesseDialog();
       this.starte(nummer, stand);
     };
     c.add(knopf(this, -130, 160, { text: 'Abbrechen', breite: 220, hoehe: 64, groesse: 26, farbe: 0x5c5460 }, abbrechen));
-    c.add(knopf(this, 130, 160, { text: "Los geht's!", breite: 240, hoehe: 64, groesse: 28 }, los));
-    // Tastatur/Controller: links/rechts wählt das Bild, A/Enter = «Los geht's!», B/Esc = Abbrechen
+    c.add(knopf(this, 130, 160, { text: vorhanden ? 'Speichern' : "Los geht's!", breite: 240, hoehe: 64, groesse: 28 }, los));
+    // Tastatur/Controller: links/rechts wählt das Bild, A/Enter = «Los geht's!» bzw. «Speichern», B/Esc = Abbrechen
     c.steuerung = {
       schritt: (d) => waehle(bilder[(bilder.indexOf(gewaehlt) + d + bilder.length) % bilder.length]),
       ok: () => { spiele('knopf'); los(); },

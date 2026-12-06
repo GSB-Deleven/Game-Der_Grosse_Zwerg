@@ -7,7 +7,7 @@
 | Menü öffnen / schliessen | Esc oder P | Start oder Select | Pause-Knopf oben rechts |
 | Vollbild | F | über das Menü | über das Menü |
 | Im Menü wählen | Pfeiltasten + Enter, ←/→ wechselt den Reiter | Steuerkreuz + A | antippen |
-| Spielstand wählen («Wer spielt?») | ←/→ + Enter, Esc = zurück, Entf = löschen | Steuerkreuz/Stick + A, B = zurück, X = löschen | antippen |
+| Spielstand wählen («Wer spielt?») | ←/→ + Enter, Esc = zurück, Entf = löschen, E = ändern | Steuerkreuz/Stick + A, B = zurück, X = löschen, Y = ändern | antippen |
 | Bild für neues Spiel | ←/→, Enter = «Los geht's!» | Steuerkreuz/Stick, A = «Los geht's!» | antippen |
 | Abspann | Leertaste überspringt, ↑/↓ wählt, Leertaste/Enter bestätigt | A überspringt, Steuerkreuz wählt, A bestätigt | antippen |
 | Geschichte weiterblättern | Leertaste / Enter | beliebiger Knopf | antippen |

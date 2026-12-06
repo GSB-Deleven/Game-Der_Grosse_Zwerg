@@ -141,6 +141,25 @@ await warte(1500);
 pruefe((await lokalerPlatz(a)).plaetze[1]?.name === 'Bruno', 'Bruno aus der Datei zurück');
 pruefe(cloud.dok.plaetze[1]?.name === 'Bruno', 'Bruno auch wieder in der Cloud');
 
+// Spielstand ändern: Name und Bild, Fortschritt bleibt, Cloud bekommt es mit
+await a.evaluate(() => {
+  const s = window.spiel.scene.getScene('Spielstaende');
+  s.aendereFokus(1);
+  const kasten = s.dialog.list.find((o) => o.width === 340 && o.height === 58);
+  kasten.emit('pointerup');
+  s.dialog.steuerung.schritt(1); // anderes Bild
+});
+await a.fill('#spielstand-name', 'Bruno Bär');
+await a.press('#spielstand-name', 'Enter');
+await a.screenshot({ path: `${BILDER}/cloud-aendern-dialog.png` });
+await a.evaluate(() => window.spiel.scene.getScene('Spielstaende').dialog.steuerung.ok());
+const geaendert = (await lokalerPlatz(a)).plaetze[1];
+pruefe(geaendert?.name === 'Bruno Bär' && geaendert.bild !== 'kind', 'Spielstand ändern: neuer Name und neues Bild');
+pruefe(geaendert?.herzen === 2 && geaendert.kapitel === 1, 'Spielstand ändern: Fortschritt bleibt');
+await warte(5500);
+pruefe(cloud.dok.plaetze[1]?.name === 'Bruno Bär', 'Spielstand ändern: auch in der Cloud');
+await a.screenshot({ path: `${BILDER}/cloud-geaendert.png` });
+
 const alleFehler = [...a.fehler, ...b.fehler];
 pruefe(alleFehler.length === 0, `keine Fehler im Spiel${alleFehler.length ? `: ${alleFehler.join(' | ')}` : ''}`);
 await browser.close();
