@@ -7,6 +7,7 @@ import { Boot } from './scenes/Boot.js';
 import { vollbildUmschalten } from './systeme/vollbild.js';
 import { passeFormAn } from './systeme/bildschirm.js';
 import { ladeEinstellungen, speichereEinstellungen, sichere } from './systeme/speichern.js';
+import { starteCloud } from './systeme/cloud.js';
 import { Titel } from './scenes/Titel.js';
 import { Geschichte } from './scenes/Geschichte.js';
 import { Welt } from './scenes/Welt.js';
@@ -139,6 +140,9 @@ function sichernBeimVerlassen() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sichernBeimVerlassen(); });
 window.addEventListener('pagehide', sichernBeimVerlassen);
+
+// Spielstände zusätzlich in der Cloud sichern (nur im Claude-Artefakt, sonst passiert nichts)
+starteCloud(spiel);
 
 // Für automatische Tests und zum Ausprobieren in der Browser-Konsole
 window.spiel = spiel;

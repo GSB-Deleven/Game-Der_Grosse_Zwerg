@@ -16,7 +16,7 @@
 | `src/grafik/drache.js` | Füürio (sitzend, fliegend, Augen) und das Pony |
 | `src/grafik/welt-grafik.js` | Boden mit Übergängen, Bäume aus Blätter-Büscheln, Gebäude (Ziegel, Holz, Mauerwerk), Deko, Tiere, Licht |
 | `src/grafik/knoepfe.js` | Touch-Steuerkreuz im Zwergen-Stil (Pixel für Pixel gemalt) |
-| `src/systeme/` | Speichern (3 Plätze), Musik, Töne, Plappern/Text, Kapitelwechsel, Vollbild, Bildschirm-Anpassung (`bildschirm.js`) |
+| `src/systeme/` | Speichern (3 Plätze, Cloud-Abgleich `cloud.js`, Sicherungs-Datei `sicherung.js`), Musik, Töne, Plappern/Text, Kapitelwechsel, Vollbild, Bildschirm-Anpassung (`bildschirm.js`) |
 | `src/texte/de.js` | Allgemeine Texte, Bildergeschichten |
 | `tests/durchlauf.mjs` | Automatischer Durchlauf (folgt dem Pfeil) |
 | `scripts/pruefe-karten.mjs` | Prüft alle Karten auf Sackgassen |
@@ -49,3 +49,10 @@ Bauaufgaben, erlebten Ereignissen, Ort/Position, getragenem Gegenstand, Spielzei
 - `main.js` vergleicht beim Start und beim Zurückkehren in die App das Skript der aktuellen Seite mit dem online und lädt bei einer neuen Version einmal neu.
 - `vite.config.js` setzt `__VERSION__` (Build-Zeit), das Menü zeigt sie an.
 - Beim ersten Speichern: `navigator.storage.persist()`, damit der Browser die Spielstände nicht von selbst löscht.
+
+## Spielstände, Cloud und Sicherung
+- **`speichern.js`**: localStorage-Schlüssel `grosser-zwerg-plaetze-v2` (nie ändern). Daten: `plaetze` (3 Stände), `geaendert` (Zeit der letzten Änderung pro Platz, auch beim Löschen), `einstellungen` und `einstellungenAm`.
+- **Versionsnummer**: Jeder Stand trägt `version` (`SPIELSTAND_VERSION`). Muss sich der Aufbau eines Stands ändern, die Zahl erhöhen und in `MIGRATIONEN` einen Umbau-Schritt ergänzen; `migriere()` läuft bei jedem Laden. Neue Felder brauchen das nicht, dafür reicht ein Standardwert in `leererSpielstand()`.
+- **`cloud.js`**: Nur im Claude-Artefakt (`window.claude.use('db')` und `use('user')`). Ein Dokument `data/users/<id>/zwerg-spielstaende`, privat pro Person. Abgleich beim Start, 4 s nach dem Speichern, beim Zurückkehren in die App und beim Ereignis `online`: Cloud holen, mit `mische()` pro Platz den neueren nehmen, lokal und in der Cloud ablegen. Die Fähigkeiten `db`, `user` und `downloads` sind beim Artefakt deklariert (`declare_capabilities`).
+- **`sicherung.js`**: Knöpfe «Sichern» und «Einlesen» bei «Wer spielt?». Datei `grosser-zwerg-JJJJ-MM-TT.json` mit `art: der-grosse-zwerg-sicherung`. Eingelesene Stände gelten als neuste und gehen danach auch in die Cloud.
+- Test: `node tests/cloud.mjs` spielt zwei Geräte mit einer nachgebauten Cloud durch (Hochladen, Holen, Löschen, offline, Datei).

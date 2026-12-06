@@ -11,6 +11,8 @@ import { KAPITEL } from '../levels/index.js';
 import { starteKapitel } from '../systeme/kapitel.js';
 import { figurTexturen } from '../grafik/figur-texturen.js';
 import { stoppeMusik } from '../systeme/musik.js';
+import { cloudStatus } from '../systeme/cloud.js';
+import { sicherungAuswaehlen, sicherungEinsetzen, sicherungHerunterladen } from '../systeme/sicherung.js';
 
 // Bild-Texturen für die Speicherplätze
 function platzTextur(scene, bild) {
@@ -33,6 +35,21 @@ export class Spielstaende extends Phaser.Scene {
     this.add.text(480, 50, 'Wer spielt?', stil(52, '#f2c94c', { strokeThickness: 9 })).setOrigin(0.5);
     this.karten = this.add.container(0, 0);
     this.zeigePlaetze();
+
+    this.zeigeWolke();
+    // Kommen neue Stände aus der Cloud (z. B. von einem anderen Gerät), die Karten neu zeichnen
+    const neu = () => { if (!this.dialog) this.zeigePlaetze(); };
+    const wolke = () => this.zeigeWolke();
+    this.game.events.on('spielstaende-geaendert', neu);
+    this.game.events.on('cloud-status', wolke);
+    this.events.once('shutdown', () => {
+      this.game.events.off('spielstaende-geaendert', neu);
+      this.game.events.off('cloud-status', wolke);
+    });
+
+    // Für Eltern: alle Spielstände als Datei sichern oder aus einer Datei zurückholen
+    knopf(this, 640, 505, { text: 'Sichern', breite: 130, hoehe: 46, groesse: 20, farbe: 0x5c5460 }, () => sicherungHerunterladen());
+    knopf(this, 785, 505, { text: 'Einlesen', breite: 130, hoehe: 46, groesse: 20, farbe: 0x5c5460 }, () => this.leseSicherung());
 
     knopf(this, 90, 505, { text: 'Zurück', breite: 150, hoehe: 54, groesse: 24, farbe: 0x5c5460 }, () => this.scene.start('Titel'));
     this.richteTastenEin();
@@ -108,6 +125,24 @@ export class Spielstaende extends Phaser.Scene {
     this.tweens.killTweensOf(g);
     g.setAlpha(1);
     this.tweens.add({ targets: g, alpha: 0.45, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  // Kleine Wolke unten rechts für Eltern: grün mit Haken = in der Cloud gesichert,
+  // grau = gerade nur auf diesem Gerät (kein Internet), pulsierend = verbindet. Ohne Cloud: nichts.
+  zeigeWolke() {
+    this.wolke?.destroy();
+    this.wolke = null;
+    const st = cloudStatus();
+    if (st === 'aus') return;
+    const farbe = { gesichert: 0x6fcf6f, verbinde: 0xcfd8e6, offline: 0x8a8296, fehler: 0xe07a5f }[st] ?? 0x8a8296;
+    const c = this.wolke = this.add.container(890, 505);
+    const g = this.add.graphics();
+    g.fillStyle(0x1b1420, 0.6).fillCircle(-12, 4, 15).fillCircle(4, -4, 19).fillCircle(20, 4, 14).fillRect(-12, 4, 32, 15);
+    g.fillStyle(farbe, 1).fillCircle(-12, 2, 12).fillCircle(4, -6, 16).fillCircle(20, 2, 11).fillRect(-12, 2, 32, 12);
+    if (st === 'gesichert') g.lineStyle(4, 0x1b1420).lineBetween(-4, 2, 2, 8).lineBetween(2, 8, 14, -6);
+    if (st === 'offline' || st === 'fehler') g.lineStyle(4, 0x1b1420).lineBetween(-3, -5, 11, 9).lineBetween(11, -5, -3, 9);
+    c.add(g);
+    if (st === 'verbinde') this.tweens.add({ targets: c, alpha: 0.4, duration: 600, yoyo: true, repeat: -1 });
   }
 
   zeigePlaetze() {
@@ -195,6 +230,34 @@ export class Spielstaende extends Phaser.Scene {
     this.namensFeld?.remove();
     this.namensFeld = null;
     this.zeigeFokus();
+  }
+
+  async leseSicherung() {
+    if (this.dialog) return;
+    const plaetze = await sicherungAuswaehlen();
+    if (!this.sys.isActive() || this.dialog) return;
+    const c = this.dialogRahmen(620, 260);
+    if (!plaetze) {
+      c.add(this.add.text(0, -50, 'Das ist keine Sicherung vom Grossen Zwerg.', stil(28, '#ffffff', { align: 'center', wordWrap: { width: 560 } })).setOrigin(0.5));
+      c.add(knopf(this, 0, 60, { text: 'OK', breite: 200, hoehe: 70 }, () => this.schliesseDialog()));
+      c.steuerung = { schritt: () => {}, ok: () => this.schliesseDialog(), zurueck: () => this.schliesseDialog() };
+      this.zeigeFokus({ x: 480, y: 340, b: 200, h: 70 });
+      return;
+    }
+    const namen = plaetze.filter(Boolean).map((s) => s.name).join(', ');
+    c.add(this.add.text(0, -70, `Spielstände einsetzen?\n${namen}`, stil(28, '#ffffff', { align: 'center', wordWrap: { width: 560 } })).setOrigin(0.5));
+    const ja = () => { sicherungEinsetzen(plaetze); this.schliesseDialog(); this.zeigePlaetze(); };
+    const nein = () => this.schliesseDialog();
+    c.add(knopf(this, -130, 60, { text: 'Einsetzen', breite: 220, hoehe: 70, farbe: 0xb0413e }, ja));
+    c.add(knopf(this, 130, 60, { text: 'Abbrechen', breite: 220, hoehe: 70 }, nein));
+    let wahl = 1;
+    const zeige = () => this.zeigeFokus({ x: 480 + (wahl ? 130 : -130), y: 340, b: 220, h: 70 });
+    c.steuerung = {
+      schritt: () => { wahl = 1 - wahl; spiele('knopf'); zeige(); },
+      ok: () => { spiele('knopf'); (wahl ? nein : ja)(); },
+      zurueck: nein,
+    };
+    zeige();
   }
 
   frageLoeschen(nummer, stand) {

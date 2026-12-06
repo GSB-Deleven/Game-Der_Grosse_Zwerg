@@ -38,7 +38,11 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
 ## Spielstand-Regeln (Davids Tochter spielt im Artefakt weiter)
 - Speicher-Schlüssel in `src/systeme/speichern.js` nie ändern. Wunsch-IDs (`karte:buchstabe`) bestehender Figuren
   bleiben; neue Inhalte bekommen neue Buchstaben/Karten. Neue Felder im Spielstand nur mit Standardwert in
-  `leererSpielstand()` (wird beim Laden gemischt).
+  `leererSpielstand()` (wird beim Laden gemischt). Ändert sich der Aufbau eines Stands, `SPIELSTAND_VERSION` erhöhen
+  und einen Schritt in `MIGRATIONEN` ergänzen (beides in `speichern.js`).
+- Cloud (Dez. 2026): Im Artefakt gleicht `src/systeme/cloud.js` die Stände mit der Artefakt-Datenbank ab
+  (`data/users/<id>/zwerg-spielstaende`). Das Artefakt braucht die Fähigkeiten `db`, `user`, `downloads`.
+  Test: `node tests/cloud.mjs`.
 - Vor dem Neu-Veröffentlichen des Artefakts David fragen, ob gerade jemand spielt (eine neue Version lädt offene Fenster neu).
 
 ## Testen
@@ -46,6 +50,7 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   `SPIEL_URL=http://localhost:4173/Game-Der_Grosse_Zwerg/ node tests/durchlauf.mjs`
   → Löser spielt wie ein Kind (folgt dem Pfeil) durch Kapitel 1–5, Abspann und alle Missionen (~12 Min.).
   `KAPITEL=6` = nur Missionen. `node tests/controller.mjs` (gleiche SPIEL_URL) prüft den Weg nur mit Controller,
+  `node tests/cloud.mjs` den Cloud-Speicher,
   `node tests/zusatz.mjs` die freiwilligen Orte mit altem Spielstand (~8 Min.). Bildschirmfotos in `test-bilder/`. Hänger-Erkennung nach 90 s mit Foto `fehler.png`.
 - Im Browser: `?kapitel=N` springt in ein Kapitel, `?schnell` verkürzt Wartezeiten.
 - Bekannt: Einmal hing der Löser im dunklen Wald (Kapitel 3), danach nicht mehr reproduzierbar.

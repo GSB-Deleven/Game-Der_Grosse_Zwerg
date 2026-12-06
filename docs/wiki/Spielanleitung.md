@@ -40,6 +40,9 @@ Es gibt keine Gegner, man kann nichts falsch machen und nichts verlieren.
 - Einen Spielstand löschen: auf der Spielstand-Karte das rote **✕** antippen und bestätigen.
 - Ist das Spiel durchgespielt, zeigt die Karte **👑 Geschafft!**
 - Die Spielstände liegen **im Browser des Geräts** und bleiben nach dem Schliessen erhalten.
+- **Im Claude-Artefakt** kommt eine Kopie in die **Cloud** (private Datenbank im Claude-Konto). Gespeichert wird immer zuerst auf dem Gerät, auch ohne Internet; sobald Internet da ist, wird abgeglichen. Pro Platz gewinnt der neuere Stand. So hat man auf jedem Gerät dieselben Spielstände, und neue Versionen des Spiels ändern daran nichts.
+- Die **Wolke** unten rechts bei «Wer spielt?» zeigt den Stand: grün mit Haken = in der Cloud gesichert, grau mit Kreuz = gerade nur auf diesem Gerät (kein Internet), blinkend = verbindet. Ohne Cloud (GitHub Pages) gibt es keine Wolke.
+- **Sichern** (bei «Wer spielt?») lädt alle Spielstände als Datei herunter, **Einlesen** setzt sie aus so einer Datei wieder ein. Damit kann man auch Spielstände von GitHub Pages ins Artefakt mitnehmen.
   Nicht im privaten Modus spielen und die Websitedaten nicht löschen.
 - Die **App auf dem Home-Bildschirm** hat eigene Spielstände, getrennt von Safari. Das Artefakt in Claude hat ebenfalls eigene.
 

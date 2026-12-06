@@ -174,7 +174,7 @@ Die Figuren setzt ein **Baukasten** aus Teilen zusammen (Stiefel, Rumpf, Bart, H
 | 🎮 Optional | Ein Controller (Xbox, PlayStation, Switch Pro) wird automatisch erkannt. |
 | 📦 Installation | Keine. Link öffnen und spielen. |
 | 🌐 Internet | nur beim ersten Laden |
-| 💾 Spielstände | bleiben auf dem Gerät im Browser gespeichert, auch nach dem Schliessen. Nicht im privaten Modus spielen und die Websitedaten nicht löschen. |
+| 💾 Spielstände | werden immer zuerst auf dem Gerät gespeichert. Im Claude-Artefakt zusätzlich in der Cloud (private Datenbank im Claude-Konto), abgeglichen sobald Internet da ist, und so auf allen Geräten gleich. Bei «Wer spielt?» sichert **Sichern** alles als Datei, **Einlesen** holt es zurück. |
 | 💰 Kosten | Keine Werbung, keine Käufe, keine Anmeldung |
 
 ---
