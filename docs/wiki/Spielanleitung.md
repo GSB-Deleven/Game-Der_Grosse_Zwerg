@@ -33,7 +33,7 @@
   In der Ehrengarde führt vom Zuhause ein Weg zurück ins Dorf.
 - Geht es an einen neuen Ort (vom Dorf zum Schloss, vom See ins Tal ...), läuft der Grosse Zwerg über die **Reisekarte**.
   Antippen oder eine Taste lässt ihn rennen. Neue Orte liegen im Nebel, bis man dort ankommt. In der Ehrengarde öffnet
-  man die Karte selber (Kartengestell beim Zuhause oder Menü) und tippt den Ort an, wo man hin will.
+  man die Karte selber (Karten-Knopf oben rechts unter dem Pause-Knopf, Kartengestell beim Zuhause oder Menü) und tippt den Ort an, wo man hin will.
   Mit Pfeiltasten, WASD oder Steuerkreuz springt ein gelber Rahmen mit Pfeil von Ort zu Ort (der Name wird vorgelesen),
   Leertaste, Enter oder A am Controller startet die Reise.
 - Bei besonderen Momenten gibt es eine grosse **Einblendung mit Konfetti**.
@@ -52,6 +52,7 @@ Es gibt keine Gegner, man kann nichts falsch machen und nichts verlieren.
 - Ist das Spiel durchgespielt, zeigt die Karte **👑 Geschafft!**
 - Die Spielstände liegen **im Browser des Geräts** und bleiben nach dem Schliessen erhalten.
 - **Im Claude-Artefakt** kommt eine Kopie in die **Cloud** (private Datenbank im Claude-Konto). Gespeichert wird immer zuerst auf dem Gerät, auch ohne Internet; sobald Internet da ist, wird abgeglichen. Pro Platz gewinnt der neuere Stand. So hat man auf jedem Gerät dieselben Spielstände, und neue Versionen des Spiels ändern daran nichts.
+- Wurde auf einem anderen Gerät weitergespielt, während das Spiel hier noch offen war, geht das Spiel von selbst zurück zu «Wer spielt?» und zeigt den neusten Stand. So überschreibt ein altes, offenes Spiel nie den neueren Fortschritt.
 - Die **Wolke** unten rechts bei «Wer spielt?» zeigt den Stand: grün mit Haken = in der Cloud gesichert, grau mit Kreuz = gerade nur auf diesem Gerät (kein Internet), blinkend = verbindet. Ohne Cloud (GitHub Pages) gibt es keine Wolke.
 - **Sichern** (bei «Wer spielt?») lädt alle Spielstände als Datei herunter, **Einlesen** setzt sie aus so einer Datei wieder ein. Damit kann man auch Spielstände von GitHub Pages ins Artefakt mitnehmen.
   Nicht im privaten Modus spielen und die Websitedaten nicht löschen.

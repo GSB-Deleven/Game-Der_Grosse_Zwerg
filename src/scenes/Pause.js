@@ -48,14 +48,14 @@ export class Pause extends Phaser.Scene {
     this.inhalt = this.add.container(0, 0);
     this.zeigeReiter(0);
 
-    this.input.keyboard.on('keydown-ESC', () => this.weiter());
-    this.input.keyboard.on('keydown-P', () => this.weiter());
+    this.input.keyboard.on('keydown-ESC', (e) => { if (!e?.repeat) this.weiter(); });
+    this.input.keyboard.on('keydown-P', (e) => { if (!e?.repeat) this.weiter(); });
     this.input.keyboard.on('keydown-UP', () => this.fokus(-1));
     this.input.keyboard.on('keydown-DOWN', () => this.fokus(1));
     this.input.keyboard.on('keydown-LEFT', () => this.zeigeReiter((this.reiter + 2) % 3));
     this.input.keyboard.on('keydown-RIGHT', () => this.zeigeReiter((this.reiter + 1) % 3));
-    this.input.keyboard.on('keydown-ENTER', () => this.druecke());
-    this.input.keyboard.on('keydown-SPACE', () => this.druecke());
+    this.input.keyboard.on('keydown-ENTER', (e) => { if (!e?.repeat) this.druecke(); });
+    this.input.keyboard.on('keydown-SPACE', (e) => { if (!e?.repeat) this.druecke(); });
     this.input.gamepad?.on('down', (pad, k) => {
       if (k.index === 9 || k.index === 8 || k.index === 1) this.weiter();
       else if (k.index === 0) this.druecke();

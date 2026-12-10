@@ -46,10 +46,17 @@ export class Titel extends Phaser.Scene {
 
     // Musik startet beim ersten Berühren (Browser erlauben Ton erst nach einer Berührung)
     this.input.once('pointerdown', () => { tonStart(); spieleMusik('titel'); });
-    this.input.keyboard.on('keydown-ESC', () => this.oeffneMenue());
+    this.input.keyboard.on('keydown-ESC', (e) => { if (!e?.repeat) this.oeffneMenue(); });
     this.input.keyboard.on('keydown-SPACE', () => this.starte());
     this.input.keyboard.on('keydown-ENTER', () => this.starte());
-    this.input.gamepad?.on('down', () => this.starte());
+    // Controller: Start/Select öffnen das Menü, jeder andere Knopf startet. Nach dem Schliessen des Menüs kurz
+    // nichts annehmen (der Knopf, der es schloss, ist noch gedrückt und würde sonst gleich das Spiel starten)
+    this.padRuheBis = 0;
+    this.events.on('resume', () => { this.padRuheBis = this.time.now + 350; });
+    this.input.gamepad?.on('down', (pad, k) => {
+      if (this.time.now < this.padRuheBis) return;
+      if (k.index === 9 || k.index === 8) this.oeffneMenue(); else this.starte();
+    });
   }
 
   oeffneMenue() {

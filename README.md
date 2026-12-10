@@ -124,7 +124,7 @@ Das Spiel füllt jeden Bildschirm aus. **Quer** liegt das Steuerkreuz rechts und
 
 Zwischen den Orten läuft der Grosse Zwerg über eine gemalte Karte des Zwergenreichs: von der Zwergenfeste zum Schloss,
 zum See, durchs Tal und den dunklen Wald bis hinauf zu Füürios Höhle. Unbekannte Orte liegen noch im Nebel, beim
-Ankommen wird der Ort entdeckt. Antippen lässt den Zwerg rennen. In der Ehrengarde öffnet man die Karte am
+Ankommen wird der Ort entdeckt. Antippen lässt den Zwerg rennen. In der Ehrengarde öffnet man die Karte mit dem Karten-Knopf oben rechts, am
 Kartengestell beim Zuhause (oder im Menü) und reist frei: Ort antippen, der Name wird vorgelesen, der Zwerg läuft hin.
 Mit Tastatur oder Controller springt ein gelber Rahmen mit Pfeil von Ort zu Ort (Pfeiltasten, WASD, Steuerkreuz), Leertaste oder Enter startet die Reise.
 Geschaffte Missionen stehen als rote Garde-Fähnchen auf der Karte und lassen sich von dort nochmals spielen.

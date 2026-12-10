@@ -84,7 +84,7 @@ export class Abspann extends Phaser.Scene {
 
     // Tastatur und Controller: erst überspringt Leertaste/Enter/A den Lauftext, dann wählen ↑/↓ und bestätigen
     const k = this.input.keyboard;
-    ['SPACE', 'ENTER'].forEach((t) => k.on(`keydown-${t}`, () => this.bestaetige()));
+    ['SPACE', 'ENTER'].forEach((t) => k.on(`keydown-${t}`, (e) => { if (!e?.repeat) this.bestaetige(); }));
     ['UP', 'LEFT', 'W'].forEach((t) => k.on(`keydown-${t}`, () => this.waehle(-1)));
     ['DOWN', 'RIGHT', 'S'].forEach((t) => k.on(`keydown-${t}`, () => this.waehle(1)));
     this.input.gamepad?.on('down', (pad, b) => {

@@ -105,6 +105,8 @@ export class Welt extends Phaser.Scene {
     this.game.events.emit('herzen', this.stand.herzen);
     this.meldeOrtHerzen();
     this.game.events.emit('traegt', this.traegt);
+    this.registry.set('darfReisen', this.darfReisen());
+    this.game.events.emit('darfReisen', this.darfReisen());
 
     this.pfeil = this.add.image(0, 0, 'pfeil').setDepth(100000).setVisible(false);
     // Am Bildschirmrand zeigt ein kleines Bild neben dem Pfeil, was dort wartet (Huhn, Essen, Buch, Tür ...)
@@ -119,10 +121,12 @@ export class Welt extends Phaser.Scene {
     this.lebt = true;
     this.game.events.on('aktion', this.beiAktion, this);
     this.game.events.on('pause', this.oeffnePause, this);
+    this.game.events.on('reisekarte', this.oeffneReisekarte, this);
     this.events.once('shutdown', () => {
       this.lebt = false;
       this.game.events.off('aktion', this.beiAktion, this);
       this.game.events.off('pause', this.oeffnePause, this);
+      this.game.events.off('reisekarte', this.oeffneReisekarte, this);
       verstummen();
     });
 
@@ -941,8 +945,8 @@ export class Welt extends Phaser.Scene {
     this.input.keyboard.on('keydown-SPACE', () => this.beiAktion());
     this.input.keyboard.on('keydown-ENTER', () => this.beiAktion());
     this.input.keyboard.on('keydown-E', () => this.beiAktion());
-    this.input.keyboard.on('keydown-ESC', () => this.oeffnePause());
-    this.input.keyboard.on('keydown-P', () => this.oeffnePause());
+    this.input.keyboard.on('keydown-ESC', (e) => { if (!e?.repeat) this.oeffnePause(); });
+    this.input.keyboard.on('keydown-P', (e) => { if (!e?.repeat) this.oeffnePause(); });
     // Nach dem Menü kurz keine Controller-Knöpfe annehmen: Der Knopf, der das Menü geschlossen hat,
     // ist sonst beim Weiterspielen noch «neu gedrückt» und öffnet es gleich wieder.
     const ruhe = () => { this.padRuheBis = this.time.now + 350; };

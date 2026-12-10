@@ -5,13 +5,13 @@ import { knopf } from '../systeme/knopf.js';
 import { spiele } from '../systeme/ton.js';
 import { bergKulisse } from '../systeme/kulisse.js';
 import {
-  ANZAHL_PLAETZE, PLATZ_BILDER, allePlaetze, ladePlatz, leererSpielstand, loeschePlatz, speicherePlatz, spielzeitText,
+  ANZAHL_PLAETZE, PLATZ_BILDER, allePlaetze, ladePlatz, leererSpielstand, loeschePlatz, speicherePlatz, spielzeitText, platzStempel,
 } from '../systeme/speichern.js';
 import { KAPITEL } from '../levels/index.js';
 import { starteKapitel } from '../systeme/kapitel.js';
 import { figurTexturen } from '../grafik/figur-texturen.js';
 import { stoppeMusik } from '../systeme/musik.js';
-import { cloudStatus } from '../systeme/cloud.js';
+import { cloudStatus, cloudLaedtNoch } from '../systeme/cloud.js';
 import { sicherungAuswaehlen, sicherungEinsetzen, sicherungHerunterladen } from '../systeme/sicherung.js';
 
 // Bild-Texturen für die Speicherplätze
@@ -35,6 +35,12 @@ export class Spielstaende extends Phaser.Scene {
     this.add.text(480, 50, 'Wer spielt?', stil(52, '#f2c94c', { strokeThickness: 9 })).setOrigin(0.5);
     this.karten = this.add.container(0, 0);
     this.zeigePlaetze();
+    // Das Spiel wurde hierher zurückgeholt, weil ein anderes Gerät (oder Fenster) weitergespielt hat
+    if (this.registry.get('ueberholtHinweis')) {
+      this.registry.set('ueberholtHinweis', false);
+      const t = this.add.text(480, 100, 'Auf einem anderen Gerät wurde weitergespielt. Hier ist der neuste Stand.', stil(22, '#ffffff', { strokeThickness: 6 })).setOrigin(0.5);
+      this.time.delayedCall(8000, () => t.destroy());
+    }
 
     this.zeigeWolke();
     // Kommen neue Stände aus der Cloud (z. B. von einem anderen Gerät), die Karten neu zeichnen
@@ -164,6 +170,15 @@ export class Spielstaende extends Phaser.Scene {
 
   oeffnePlatz(nummer) {
     if (this.dialog) return;
+    // Die Cloud hat noch nicht geantwortet: kurz warten, sonst überschreibt ein alter Stand den neueren
+    if (cloudLaedtNoch()) {
+      spiele('tuer');
+      if (!this.wolkeHinweis?.active) {
+        this.wolkeHinweis = this.add.text(480, 100, 'Einen Moment, die Wolke lädt die Spielstände …', stil(24, '#ffffff', { strokeThickness: 6 })).setOrigin(0.5);
+        this.time.delayedCall(2500, () => this.wolkeHinweis?.destroy());
+      }
+      return;
+    }
     const c = this.karten.list[nummer];
     const stand = ladePlatz(nummer); // mit Standardwerten für Felder, die es früher noch nicht gab
     this.fokusPlatz = nummer;
@@ -342,12 +357,14 @@ export class Spielstaende extends Phaser.Scene {
     const abbrechen = () => this.schliesseDialog();
     const los = () => {
       if (vorhanden) {
-        speicherePlatz(nummer, { ...vorhanden, name, bild: gewaehlt });
+        // frisch lesen: inzwischen kann die Cloud einen neueren Stand gebracht haben
+        speicherePlatz(nummer, { ...(ladePlatz(nummer) || vorhanden), name, bild: gewaehlt });
         this.schliesseDialog();
         this.zeigePlaetze();
         return;
       }
       const stand = leererSpielstand(name, gewaehlt);
+      stand.erstelltAm = Date.now(); // Kennzeichen dieses Spiels (unterscheidet es von einem anderen auf demselben Platz)
       speicherePlatz(nummer, stand);
       this.schliesseDialog();
       this.starte(nummer, stand);
@@ -422,6 +439,7 @@ export class Spielstaende extends Phaser.Scene {
   starte(nummer, stand) {
     this.registry.set('platz', nummer);
     this.registry.set('stand', stand);
+    this.registry.set('platzStempel', platzStempel(nummer));
     this.registry.set('traegt', stand.traegt || null);
     spiele('fanfare');
     stoppeMusik();

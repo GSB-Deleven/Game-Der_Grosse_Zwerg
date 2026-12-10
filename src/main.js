@@ -6,8 +6,10 @@ import '@fontsource/press-start-2p/latin-400.css';
 import { Boot } from './scenes/Boot.js';
 import { vollbildUmschalten } from './systeme/vollbild.js';
 import { passeFormAn } from './systeme/bildschirm.js';
-import { ladeEinstellungen, speichereEinstellungen, sichere } from './systeme/speichern.js';
+import { ladeEinstellungen, speichereEinstellungen, sichere, wennUeberholt, istUeberholt } from './systeme/speichern.js';
 import { starteCloud } from './systeme/cloud.js';
+import { verstummen } from './systeme/stimme.js';
+import { stoppeMusik } from './systeme/musik.js';
 import { Titel } from './scenes/Titel.js';
 import { Geschichte } from './scenes/Geschichte.js';
 import { Welt } from './scenes/Welt.js';
@@ -141,6 +143,31 @@ function sichernBeimVerlassen() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sichernBeimVerlassen(); });
 window.addEventListener('pagehide', sichernBeimVerlassen);
+
+// Ein anderes Gerät (über die Cloud) oder ein zweites Fenster hat den gerade gespielten Platz geändert:
+// nicht mit dem alten Stand weiterspielen und ihn darüber speichern, sondern zurück zu «Wer spielt?»
+const SPIEL_SZENEN = ['Welt', 'Oberflaeche', 'Pause', 'Flug', 'Missionen', 'KapitelEnde', 'Geschichte', 'Abspann', 'Reise', 'Entscheidung'];
+const imSpiel = () => SPIEL_SZENEN.some((k) => k !== 'Pause' && (spiel.scene.isActive(k) || spiel.scene.isPaused(k)));
+let ueberholtGeplant = false;
+function zurueckZuDenPlaetzen() {
+  if (ueberholtGeplant || !imSpiel()) return;
+  ueberholtGeplant = true;
+  setTimeout(() => {
+    ueberholtGeplant = false;
+    try {
+      verstummen();
+      stoppeMusik();
+      spiel.registry.set('ueberholtHinweis', true);
+      spiel.registry.set('platzStempel', null);
+      for (const k of SPIEL_SZENEN) if (spiel.scene.isActive(k) || spiel.scene.isPaused(k)) spiel.scene.stop(k);
+      spiel.scene.start('Spielstaende');
+    } catch (e) { zeigeFehler(e); }
+  }, 0);
+}
+wennUeberholt(zurueckZuDenPlaetzen);
+const pruefeUeberholt = () => { if (imSpiel() && istUeberholt(spiel.registry)) zurueckZuDenPlaetzen(); };
+spiel.events.on('spielstaende-geaendert', pruefeUeberholt);
+window.addEventListener('storage', pruefeUeberholt);
 
 // Spielstände zusätzlich in der Cloud sichern (nur im Claude-Artefakt, sonst passiert nichts)
 starteCloud(spiel);

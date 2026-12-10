@@ -18,6 +18,7 @@ export class Oberflaeche extends Phaser.Scene {
     this.setzeOrtHerzen(this.registry.get('ortHerzen'));
     this.baueSprechfeld();
     this.baueMenueKnopf();
+    this.baueKartenKnopf();
 
     this.einstellungen = ladeEinstellungen();
     setzeTextTempo(this.einstellungen.textTempo);
@@ -81,6 +82,7 @@ export class Oberflaeche extends Phaser.Scene {
     this.herzBox.setPosition(l, o);
     if (this.ortHerzen) this.setzeOrtHerzen(this.ortHerzen); // Reihenlänge hängt von hochkant/quer ab
     this.menueKnopf.setPosition(B - 30 - re, 40 + o);
+    this.kartenKnopf.setPosition(B - 30 - re, 104 + o);
 
     // Sprechfeld: neben den Herzen, hochkant darunter und verkleinert
     const skala = Math.min(1, (B - 20) / 760);
@@ -231,6 +233,30 @@ export class Oberflaeche extends Phaser.Scene {
   }
 
   // ---- Pause-Knopf -----------------------------------------------------------
+  // Ehrengarde: Knopf mit einer kleinen Landkarte öffnet die Reisekarte. So kommen auch Kinder, die nicht lesen,
+  // von Orten ohne Tür (Marktplatz, Missionsorte) wieder weg, ohne das Menü mit Text zu brauchen.
+  baueKartenKnopf() {
+    const k = this.kartenKnopf = this.add.container(930, 104);
+    const g = this.add.graphics();
+    g.fillStyle(0x1b1420, 0.7).fillRoundedRect(-26, -26, 52, 52, 12);
+    // gefaltete Karte mit Weg und rotem Kreuz
+    g.fillStyle(0xf4e8c8, 1).fillRect(-17, -13, 34, 26);
+    g.fillStyle(0xd9c79a, 1).fillRect(-6, -13, 11, 26);
+    g.lineStyle(2, 0x8a6a3c, 1).strokeRect(-17, -13, 34, 26);
+    g.fillStyle(0x6cc46a, 1).fillRect(-14, -9, 6, 5);
+    g.fillStyle(0x7aa6e0, 1).fillRect(8, 2, 6, 7);
+    g.fillStyle(0x5c4a32, 1); [[-11, 4], [-6, 1], [-1, 3], [4, -1]].forEach(([x, y]) => g.fillRect(x, y, 3, 3));
+    g.lineStyle(3, 0xd0453a, 1).lineBetween(7, -9, 13, -3).lineBetween(13, -9, 7, -3);
+    k.add(g);
+    k.setSize(52, 52).setInteractive({ useHandCursor: true });
+    k.on('pointerdown', () => { if (!k.visible) return; spiele('knopf'); this.game.events.emit('reisekarte'); });
+    this.steuerZonen.push((p) => k.visible && Math.abs(p.x - k.x) < 32 && Math.abs(p.y - k.y) < 32);
+    const zeige = (darf) => k.setVisible(!!darf);
+    zeige(this.registry.get('darfReisen'));
+    this.game.events.on('darfReisen', zeige);
+    this.events.once('shutdown', () => this.game.events.off('darfReisen', zeige));
+  }
+
   baueMenueKnopf() {
     const k = this.menueKnopf = this.add.container(930, 40);
     const g = this.add.graphics();

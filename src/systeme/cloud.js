@@ -22,6 +22,14 @@ let timer = null;
 
 export function cloudStatus() { return status; }
 
+// Solange die Cloud beim Start noch nicht geantwortet hat, soll niemand einen Platz öffnen oder neu anlegen:
+// sonst überschreibt ein alter oder leerer Stand den neueren aus der Cloud. Höchstens WARTEN_BEIM_START lang.
+const WARTEN_BEIM_START = 12000;
+let verbindeSeit = 0;
+export function cloudLaedtNoch() {
+  return status === 'verbinde' && Date.now() - verbindeSeit < WARTEN_BEIM_START;
+}
+
 function setzeStatus(neu) {
   if (status === neu) return;
   status = neu;
@@ -42,6 +50,7 @@ export async function starteCloud(dasSpiel) {
   for (let i = 0; i < 30 && !window.claude?.use; i++) await new Promise((ja) => setTimeout(ja, 100));
   const c = window.claude;
   if (!c?.use) return; // kein Artefakt
+  verbindeSeit = Date.now();
   setzeStatus('verbinde');
   try {
     const [db, user] = await Promise.all([c.use('db'), c.use('user')]);
@@ -73,6 +82,9 @@ export async function gleicheAb() {
   try {
     const schnapp = await mitZeitlimit(dok.get());
     const cloud = schnapp.exists ? schnapp.data() : null;
+    // Antwort nur aus dem Zwischenspeicher des Geräts (keine Verbindung zum Server): Das sagt nicht, was wirklich
+    // in der Cloud liegt. Neueres daraus übernehmen ist in Ordnung, hochladen aber nicht (set ersetzt alles).
+    const ausCache = schnapp.metadata?.fromCache === true;
     const lokal = alleDaten();
     const { daten, geaendert } = mische(lokal, cloud);
     if (geaendert) {
@@ -81,6 +93,12 @@ export async function gleicheAb() {
     }
     // Hochladen, wenn die Cloud etwas nicht hat, was lokal neuer ist
     const { geaendert: cloudVeraltet } = mische(cloud || { plaetze: [] }, daten);
+    if (ausCache) {
+      setzeStatus('offline');
+      clearTimeout(timer);
+      timer = setTimeout(gleicheAb, 30000);
+      return;
+    }
     if (!cloud || cloudVeraltet) await mitZeitlimit(dok.set({ ...daten, hochgeladenAm: Date.now() }));
     setzeStatus('gesichert');
   } catch (e) {

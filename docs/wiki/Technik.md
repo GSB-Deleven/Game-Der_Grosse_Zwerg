@@ -58,3 +58,9 @@ Bauaufgaben, erlebten Ereignissen, Ort/Position, getragenem Gegenstand, Spielzei
 - **`cloud.js`**: Nur im Claude-Artefakt (`window.claude.use('db')` und `use('user')`). Ein Dokument `data/users/<id>/zwerg-spielstaende`, privat pro Person. Abgleich beim Start, 4 s nach dem Speichern, beim Zurückkehren in die App und beim Ereignis `online`: Cloud holen, mit `mische()` pro Platz den neueren nehmen, lokal und in der Cloud ablegen. Die Fähigkeiten `db`, `user` und `downloads` sind beim Artefakt deklariert (`declare_capabilities`).
 - **`sicherung.js`**: Knöpfe «Sichern» und «Einlesen» bei «Wer spielt?». Datei `grosser-zwerg-JJJJ-MM-TT.json` mit `art: der-grosse-zwerg-sicherung`. Eingelesene Stände gelten als neuste und gehen danach auch in die Cloud.
 - Test: `node tests/cloud.mjs` spielt zwei Geräte mit einer nachgebauten Cloud durch (Hochladen, Holen, Löschen, offline, Datei).
+- **Schutz gegen Verlust (Dez. 2026):**
+  - Das laufende Spiel merkt sich, wann sein Platz zuletzt geändert wurde (`platzStempel`). Hat inzwischen ein anderes Gerät (über die Cloud) oder ein zweites Fenster den Platz geändert, speichert `sichere()` nicht mehr darüber, sondern das Spiel geht zurück zu «Wer spielt?» mit dem neusten Stand (`wennUeberholt` in `main.js`).
+  - Solange die Cloud beim Start noch lädt (höchstens 12 s, `cloudLaedtNoch()`), lässt sich bei «Wer spielt?» kein Platz öffnen.
+  - Jedes neue Spiel bekommt `erstelltAm`. Treffen auf einem Platz zwei verschiedene Spiele aufeinander, legt `mische()` das unterlegene in einen freien Platz oder in `archiv` (in den Daten, ohne Anzeige), statt es zu überschreiben.
+  - Antwortet die Cloud nur aus dem Zwischenspeicher (`metadata.fromCache`), wird nichts hochgeladen. Zeit-Stempel wachsen immer (`stempel()`), auch wenn eine Geräte-Uhr falsch geht. Kaputte Plätze von aussen werden nicht übernommen (`istSpielstand`).
+  - Test: `node tests/regression.mjs`.

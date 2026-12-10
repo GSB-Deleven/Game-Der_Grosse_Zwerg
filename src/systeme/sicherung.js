@@ -68,7 +68,7 @@ export function sicherungEinsetzen(plaetze) {
   plaetze.forEach((s, i) => {
     if (!s) return;
     daten.plaetze[i] = { ...s, gespeichertAm: jetzt };
-    daten.geaendert[i] = jetzt; // gilt als neuster Stand, auch gegenüber der Cloud
+    daten.geaendert[i] = Math.max(jetzt, (daten.geaendert[i] || 0) + 1); // gilt als neuster Stand, auch gegenüber der Cloud
   });
   ersetzeDaten(daten);
   gleicheAb();

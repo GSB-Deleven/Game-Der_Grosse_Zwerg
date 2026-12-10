@@ -50,7 +50,7 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   `SPIEL_URL=http://localhost:4173/Game-Der_Grosse_Zwerg/ node tests/durchlauf.mjs`
   → Löser spielt wie ein Kind (folgt dem Pfeil) durch Kapitel 1–5, Abspann und alle Missionen (~12 Min.).
   `KAPITEL=6` = nur Missionen. `node tests/controller.mjs` (gleiche SPIEL_URL) prüft den Weg nur mit Controller,
-  `node tests/cloud.mjs` den Cloud-Speicher, `node tests/tueren.mjs` Türen und Hühner-Pfeil (~1 Min.),
+  `node tests/cloud.mjs` den Cloud-Speicher, `node tests/regression.mjs` schon einmal behobene Fehler (~1 Min.), `node tests/tueren.mjs` Türen und Hühner-Pfeil (~1 Min.),
   `node tests/zusatz.mjs` die freiwilligen Orte mit altem Spielstand (~8 Min.), `node tests/erkunden.mjs` spielt wie ein
   wildes Kind (kreuz und quer, `HANDY=1` hochkant, `FOLGT=0.5` halb dem Pfeil nach). Hier im Container: `CHROMIUM=/opt/pw-browsers/chromium` setzen. Bildschirmfotos in `test-bilder/`. Hänger-Erkennung nach 90 s mit Foto `fehler.png`.
 - Im Browser: `?kapitel=N` springt in ein Kapitel, `?schnell` verkürzt Wartezeiten.
@@ -105,6 +105,21 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   und frei ab Kapitel 6 (`Welt.oeffneReisekarte`: Kartengestell `¶` im Zuhause, Menü-Knopf). Kapitel 6 hat alle alten
   Karten unter `besuch` (Weiterspielen nach Neuladen). Hochkant: zweite Kamera für Schild/Knopf, Karte folgt dem Zwerg, mit Finger verschiebbar.
   Vorschau `galerie.html?nur=reisekarte`.
+
+- Gegenprüfung (10.12.2026, Branch `claude/project-thread-163oyp`), Test `node tests/regression.mjs`:
+  - Kapitel/Missionen: `starteKapitel` repariert Stände, die beim Bild «Kapitel geschafft!» oder auf dem Heimweg von
+    einer Mission geschlossen wurden. `stand.ort` kann `{ karte, ziel }` ohne x/y sein (Spiel während eines
+    Ortswechsels geschlossen). Baustellen werden aus der ursprünglichen Karte gelesen (Steinmann baut auf dem Schild-Feld).
+  - Welt: `this.lauf` zählt Szenen-Starts, `sage()` beendet alte Abläufe nach einem Kartenwechsel. Pfeil schaut über
+    mehrere Türen (`tuerenBis`), zeigt bei laufendem Versteckis weiter zu den Verstecken, Pflicht hinter einer Tür
+    geht vor freiwilligen Figuren. Angetippter Weg rutscht nicht mehr in fremde Türen. Tiere wandern nur auf
+    erreichbare Felder (`erreichbar`).
+  - Spielstand-Schutz: `platzStempel`/`wennUeberholt` (offenes Zweitgerät überschreibt nichts), `cloudLaedtNoch()`,
+    `erstelltAm` + Retten in freien Platz oder `archiv` in `mische()`, `metadata.fromCache`, `stempel()`.
+    Details im Wiki «Technik».
+  - Reisekarte: gehaltene Tasten zählen nicht als neues Drücken (`event.repeat`), eigener Missionsort startet die
+    Mission nicht neu. Ehrengarde: Karten-Knopf mit Bild unter dem Pause-Knopf (`Oberflaeche.baueKartenKnopf`,
+    Ereignis `reisekarte`).
 
 ## Offene Ideen
 - Issue #20: noch mehr Missionen, Zubehör für Füürio (Sattel, Halstuch).

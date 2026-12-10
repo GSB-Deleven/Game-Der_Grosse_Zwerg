@@ -39,6 +39,9 @@ export class Reise extends Phaser.Scene {
     this.gewaehlt = -1;
     this.blick = false;
     this.stickGekippt = false;
+    this.gesperrt = false; // kurz nach «Da sind wir doch schon!»: keine neue Auswahl
+    this.rahmenSoll = null;
+    this.ziele = null; this.zurueckKnopf = null; this.hinweis = null; this.auswahlRahmen = null; this.auswahlPfeil = null; this.gezogen = 0;
   }
 
   create() {
@@ -91,12 +94,13 @@ export class Reise extends Phaser.Scene {
       cam.scrollX -= (p.x - p.prevPosition.x) / cam.zoom;
       cam.scrollY -= (p.y - p.prevPosition.y) / cam.zoom;
     });
-    const taste = () => { if (this.unterwegs) this.renne(); else if (this.frei) this.waehleLos(); };
+    // Gehaltene Tasten wiederholen sich von selbst: das zählt nicht als neues Drücken
+    const taste = (e) => { if (e?.repeat) return; if (this.unterwegs) this.renne(); else if (this.frei) this.waehleLos(); };
     for (const k of ['SPACE', 'ENTER', 'E']) this.input.keyboard.on(`keydown-${k}`, taste);
     this.input.keyboard.on('keydown-ESC', () => { if (this.frei && !this.unterwegs) this.zurueck(); });
     // Pfeiltasten oder WASD: der gelbe Rahmen springt zum nächsten Ort in diese Richtung
     for (const [tasten, dx, dy] of [[['LEFT', 'A'], -1, 0], [['RIGHT', 'D'], 1, 0], [['UP', 'W'], 0, -1], [['DOWN', 'S'], 0, 1]]) {
-      for (const k of tasten) this.input.keyboard.on(`keydown-${k}`, () => this.richtung(dx, dy));
+      for (const k of tasten) this.input.keyboard.on(`keydown-${k}`, (e) => { if (!e?.repeat) this.richtung(dx, dy); });
     }
     this.input.gamepad?.on('down', (pad, k) => {
       if (this.unterwegs) { this.renne(); return; }
@@ -214,6 +218,8 @@ export class Reise extends Phaser.Scene {
     const punkte = reiseWeg(this.von, ziel);
     if (!punkte || this.von === ziel) { this.angekommen(ziel); return; }
     if (this.hochkant) this.cameras.main.startFollow(this.held, true, 0.15, 0.15);
+    // Ein Missionsort ist erst nach der Mission auf der Karte: unterwegs dorthin sieht man ihn schon (nicht ins Leere laufen)
+    if (this.orte[ziel]?.o.mission) this.orte[ziel].bild.setVisible(true);
     this.nach = ziel;
     this.punkte = punkte.map(([x, y]) => [x * SKALA, y * SKALA]);
     this.stuecke = [];
@@ -265,7 +271,7 @@ export class Reise extends Phaser.Scene {
     if (this.fertig) return;
     this.fertig = true;
     this.held.setTexture('held_unten_jubeln').setFlipX(false);
-    const neu = !this.sichtbar(ziel);
+    const neu = !this.sichtbar(ziel) && !ORTE[ziel].mission;
     this.entdecke(ziel);
     spiele(neu ? 'herz' : 'tuer');
     this.zeigeText(ORTE[ziel].name);
@@ -280,8 +286,9 @@ export class Reise extends Phaser.Scene {
       verstummen();
       if (this.frei) {
         const o = ORTE[ziel];
-        if (o.mission) { starteMission(this, o.mission, { ohneReise: true }); return; }
+        // Den eigenen Ort gewählt: einfach zurück (eine laufende Mission dabei nicht neu starten)
         if (ziel === this.von && this.daten.zurueck) { this.scene.start('Welt', this.daten.zurueck); return; }
+        if (o.mission) { starteMission(this, o.mission, { ohneReise: true }); return; }
         this.scene.start('Welt', ankunft(ziel));
       } else {
         const w = this.daten.weiter || { szene: 'Welt', daten: ankunft(ziel) };
@@ -298,14 +305,14 @@ export class Reise extends Phaser.Scene {
     for (const id of this.ziele) {
       const ort = this.orte[id];
       const zone = this.add.zone(ort.o.x * SKALA, ort.o.y * SKALA - 24, 84, 84).setInteractive({ useHandCursor: true }).setDepth(60);
-      zone.on('pointerup', () => { if (this.gezogen < 10) this.tippeOrt(id); });
+      zone.on('pointerup', (zeiger) => { if (this.gezogen < 10) this.tippeOrt(this.naechsterOrt(zeiger, id)); });
       this.tweens.add({ targets: ort.punkt, scale: SKALA * 1.3, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
     // Gut sichtbare Auswahl für Tastatur und Controller: dicker gelber Rahmen und der gelbe Pfeil darüber
     this.auswahlRahmen = this.add.graphics().setDepth(55);
     this.auswahlRahmen.lineStyle(10, 0x1b1420, 0.9).strokeRoundedRect(-50, -50, 100, 100, 16);
     this.auswahlRahmen.lineStyle(6, 0xf2c94c, 1).strokeRoundedRect(-50, -50, 100, 100, 16);
-    this.tweens.add({ targets: this.auswahlRahmen, scale: 1.08, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.pulsiereRahmen();
     this.auswahlPfeil = this.add.image(0, 0, 'pfeil').setScale(3.4).setDepth(56);
     this.tweens.add({ targets: this.auswahlPfeil, y: '+=10', duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.zurueckKnopf = knopf(this, 90, 500, { text: 'Zurück', breite: 150, hoehe: 54, groesse: 24, farbe: 0x5c5460 }, () => this.zurueck()).setDepth(100);
@@ -318,9 +325,26 @@ export class Reise extends Phaser.Scene {
     this.zeigeText('Wohin reisen wir?');
   }
 
+  pulsiereRahmen() {
+    this.auswahlRahmen.setScale(1);
+    this.tweens.add({ targets: this.auswahlRahmen, scale: 1.08, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  // Welcher wählbare Ort liegt am nächsten beim Finger? (Die Tippflächen von Schloss und Schlossgarten überlappen)
+  naechsterOrt(zeiger, sonst) {
+    const p = zeiger.positionToCamera(this.cameras.main);
+    let beste = sonst, wert = Infinity;
+    for (const id of this.ziele) {
+      const o = ORTE[id];
+      const d = Math.hypot(o.x * SKALA - p.x, o.y * SKALA - 24 - p.y);
+      if (d < wert && d < 70) { wert = d; beste = id; }
+    }
+    return beste;
+  }
+
   // Nächster Ort in einer Richtung (Pfeiltasten, WASD, Steuerkreuz, Stick)
   richtung(dx, dy) {
-    if (!this.frei || this.unterwegs || this.fertig || !this.ziele?.length) return;
+    if (!this.frei || this.unterwegs || this.fertig || this.gesperrt || !this.ziele?.length) return;
     const jetzt = ORTE[this.ziele[this.gewaehlt]] || ORTE[this.von];
     let beste = -1, wert = Infinity;
     this.ziele.forEach((id, i) => {
@@ -333,7 +357,15 @@ export class Reise extends Phaser.Scene {
       const w = vor + quer * 1.8;
       if (w < wert) { wert = w; beste = i; }
     });
-    if (beste < 0) { spiele('tuer'); this.tweens.add({ targets: this.auswahlRahmen, x: this.auswahlRahmen.x + dx * 8, y: this.auswahlRahmen.y + dy * 8, duration: 70, yoyo: true }); return; }
+    if (beste < 0) {
+      // kein Ort in dieser Richtung: der Rahmen wackelt kurz und steht danach wieder genau an seinem Platz
+      spiele('tuer');
+      const soll = this.rahmenSoll || { x: this.auswahlRahmen.x, y: this.auswahlRahmen.y };
+      this.tweens.killTweensOf(this.auswahlRahmen);
+      this.auswahlRahmen.setPosition(soll.x, soll.y).setScale(1);
+      this.tweens.add({ targets: this.auswahlRahmen, x: soll.x + dx * 8, y: soll.y + dy * 8, duration: 70, yoyo: true, onComplete: () => this.pulsiereRahmen() });
+      return;
+    }
     this.markiere(beste);
   }
 
@@ -352,7 +384,11 @@ export class Reise extends Phaser.Scene {
     const id = this.ziele[i], o = ORTE[id];
     const x = o.x * SKALA, y = o.y * SKALA - 26;
     const bild = this.orte[id].bild;
-    const oben = Math.min(y - 50, o.y * SKALA - bild.displayHeight - 6);
+    // der Pfeil bleibt im Bild (Füürios Höhle liegt ganz oben auf der Karte)
+    const oben = Math.max(Math.min(y - 50, o.y * SKALA - bild.displayHeight - 6), 48);
+    this.rahmenSoll = { x, y };
+    this.tweens.killTweensOf(this.auswahlRahmen);
+    this.pulsiereRahmen();
     if (still) { this.auswahlRahmen.setPosition(x, y); this.auswahlPfeil.setPosition(x, oben - 22); }
     else {
       spiele('knopf');
@@ -370,19 +406,19 @@ export class Reise extends Phaser.Scene {
   }
 
   waehleLos() {
-    if (this.unterwegs || this.fertig || this.gewaehlt < 0) return;
+    if (this.unterwegs || this.fertig || this.gesperrt || this.gewaehlt < 0) return;
     this.tippeOrt(this.ziele[this.gewaehlt]);
   }
 
   tippeOrt(id) {
-    if (this.unterwegs || this.fertig) return;
+    if (this.unterwegs || this.fertig || this.gesperrt) return;
     this.auswahlRahmen.setVisible(false); this.auswahlPfeil.setVisible(false); this.hinweis?.setVisible(false);
-    if (id === this.von) { this.zeigeText('Da sind wir doch schon!'); this.time.delayedCall(SCHNELL ? 100 : 900, () => this.angekommen(id)); return; }
+    if (id === this.von) { this.gesperrt = true; this.zeigeText('Da sind wir doch schon!'); this.time.delayedCall(SCHNELL ? 100 : 900, () => this.angekommen(id)); return; }
     this.losGehen(id);
   }
 
   zurueck() {
-    if (this.unterwegs || this.fertig) return;
+    if (this.unterwegs || this.fertig || this.gesperrt) return;
     this.fertig = true;
     verstummen();
     this.cameras.main.fadeOut(300); this.uiCam?.fadeOut(300);
