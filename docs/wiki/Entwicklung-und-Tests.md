@@ -9,7 +9,7 @@ npm run build:artefakt   # eine einzige HTML-Datei (dist-artefakt/)
 node tests/durchlauf.mjs # ganzes Spiel automatisch durchspielen (bei laufendem Server)
 KAPITEL=3 node tests/durchlauf.mjs   # nur ab Kapitel 3
 node tests/tueren.mjs    # Türen schräg treffen, kein Ping-Pong, Pfeil zu den Hühnern nach Ortswechsel (~1 Min.)
-node tests/cloud.mjs     # Cloud-Speicher mit zwei Geräten, offline und Sicherungs-Datei (~1 Min.)
+node tests/cloud.mjs     # Cloud-Speicher mit mehreren Geräten, offline, langsame Cloud und Sicherungs-Datei (~1 Min.)
 node tests/regression.mjs # behobene Fehler bleiben behoben: Kapitelende-Hänger, Steinmann, Reisekarte, zweites Gerät, Karten-Knopf (~1 Min.)
 node tests/erkunden.mjs  # «wildes Kind»: läuft kreuz und quer, tippt, öffnet das Menü; sucht Fehler, Wand-Hänger, fehlenden Pfeil
 HANDY=1 FOLGT=0.5 SEKUNDEN=120 node tests/erkunden.mjs   # gleich auf dem iPhone hochkant, folgt halb dem Pfeil

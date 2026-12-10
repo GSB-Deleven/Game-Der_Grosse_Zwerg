@@ -4,6 +4,8 @@
 // 2. Neues Gerät ohne lokale Daten holt ihn aus der Cloud und zeigt ihn bei «Wer spielt?».
 // 3. Löschen auf Gerät B kommt auf Gerät A an (Cloud bringt den Platz nicht zurück).
 // 4. Ohne Internet speichert das Spiel weiter lokal und lädt später hoch.
+// 5. Cloud antwortet langsam: Plätze sind so lange gesperrt, der alte lokale Stand überschreibt nichts.
+// 6. Cloud antwortet nur aus dem Zwischenspeicher: es wird nichts hochgeladen.
 //   SPIEL_URL=http://localhost:4173/Game-Der_Grosse_Zwerg/ node tests/cloud.mjs
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -15,14 +17,17 @@ const pruefe = (ok, text) => { console.log(`${ok ? '✔' : '✘'} ${text}`); if 
 const SCHLUESSEL = 'grosser-zwerg-plaetze-v2';
 
 // Die «Cloud» lebt hier im Test und wird den Seiten über eine Brücke angeboten
-const cloud = { dok: null, offline: false };
+const cloud = { dok: null, offline: false, verzoegerung: 0, ausCache: false };
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
 async function geraet(name, lokal) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
-  await ctx.exposeBinding('__cloud', (_, art, daten) => {
+  await ctx.exposeBinding('__cloud', async (_, art, daten) => {
     if (cloud.offline) return { fehler: 'unavailable' };
-    if (art === 'get') return { daten: cloud.dok };
+    if (art === 'get') {
+      if (cloud.verzoegerung) await new Promise((r) => setTimeout(r, cloud.verzoegerung));
+      return cloud.ausCache ? { daten: null, ausCache: true } : { daten: cloud.dok };
+    }
     cloud.dok = JSON.parse(JSON.stringify(daten));
     return {};
   });
@@ -40,7 +45,7 @@ async function geraet(name, lokal) {
     const db = {
       doc: (pfad) => ({
         path: pfad,
-        get: async () => { const r = await ruf('get'); return { exists: !!r.daten, data: () => r.daten }; },
+        get: async () => { const r = await ruf('get'); return { exists: !!r.daten, data: () => r.daten, metadata: { fromCache: !!r.ausCache } }; },
         set: async (d) => { await ruf('set', d); },
       }),
     };
@@ -160,6 +165,42 @@ await warte(5500);
 pruefe(cloud.dok.plaetze[1]?.name === 'Bruno Bär', 'Spielstand ändern: auch in der Cloud');
 await a.screenshot({ path: `${BILDER}/cloud-geaendert.png` });
 
-const alleFehler = [...a.fehler, ...b.fehler];
+// Langsame Cloud: Gerät C hat einen alten Stand von Liv (5 Herzen), in der Cloud liegt der neuere (30 Herzen)
+const jetzt = Date.now();
+const livAlt = { name: 'Liv', bild: 'held', kapitel: 2, herzen: 5, erfuellt: [], version: 1, gespeichertAm: jetzt - 100000 };
+cloud.dok = { plaetze: [{ ...livAlt, herzen: 30, gespeichertAm: jetzt - 1000 }, null, null], geaendert: [jetzt - 1000, 0, 0], einstellungen: {} };
+// A und B schliessen: vier offene Spiele bremsen den Start von C so stark, dass die Wartezeiten nicht mehr stimmen
+await a.context().close();
+await b.context().close();
+cloud.verzoegerung = 6000;
+const c = await geraet('C', { plaetze: [livAlt, null, null], geaendert: [jetzt - 100000, 0, 0] });
+await c.evaluate(() => window.spiel.scene.start('Spielstaende'));
+await warte(800);
+await c.evaluate(() => window.spiel.scene.getScene('Spielstaende').oeffnePlatz(0));
+await warte(1200);
+pruefe(await c.evaluate(() => window.spiel.scene.isActive('Spielstaende') && !window.spiel.scene.isActive('Welt')), 'Gerät C: solange die Cloud lädt, öffnet sich kein Platz');
+await c.screenshot({ path: `${BILDER}/cloud-laedt-noch.png` });
+await warte(6500);
+pruefe((await lokalerPlatz(c)).plaetze[0]?.herzen === 30, 'Gerät C: neuerer Stand aus der Cloud ist angekommen');
+pruefe(cloud.dok.plaetze[0]?.herzen === 30, 'Cloud: der alte lokale Stand hat nichts überschrieben');
+await c.evaluate(() => window.spiel.scene.getScene('Spielstaende').oeffnePlatz(0));
+await warte(2500);
+pruefe(await c.evaluate(() => window.spiel.registry.get('stand')?.herzen) === 30, 'Gerät C: danach wird mit dem neusten Stand gespielt');
+cloud.verzoegerung = 0;
+
+// Antwort nur aus dem Zwischenspeicher: leeres Gerät D darf die Cloud nicht mit «nichts» überschreiben
+cloud.ausCache = true;
+const d = await geraet('D', null);
+await d.evaluate(() => window.spiel.events.on('cloud-status', (st) => { window.__status = st; }));
+await d.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+await warte(1500);
+pruefe(cloud.dok.plaetze[0]?.herzen === 30, 'Gerät D: Antwort aus dem Zwischenspeicher lädt nichts hoch');
+pruefe(await d.evaluate(() => window.__status) !== 'gesichert', 'Gerät D: Status ist nicht «gesichert»');
+cloud.ausCache = false;
+await d.evaluate(() => window.dispatchEvent(new Event('online')));
+await warte(1500);
+pruefe((await lokalerPlatz(d)).plaetze[0]?.herzen === 30 && await d.evaluate(() => window.__status) === 'gesichert', 'Gerät D: mit echter Antwort kommt der Stand an, Status «gesichert»');
+
+const alleFehler = [...a.fehler, ...b.fehler, ...c.fehler, ...d.fehler];
 pruefe(alleFehler.length === 0, `keine Fehler im Spiel${alleFehler.length ? `: ${alleFehler.join(' | ')}` : ''}`);
 await browser.close();

@@ -151,6 +151,19 @@ const welt = (page, f) => page.evaluate(f);
   pruefe(!knopf, 'Karten-Knopf: vor der Ehrengarde nicht sichtbar');
   await p.context().close();
 }
+// 7b. Pfeil über mehrere Türen: am Berg zeigt er zurück, wenn am See noch jemand wartet (und ort ohne x/y geht)
+{
+  const p = await spiel({ kapitel: 3, orteBesucht: ['see', 'tal', 'wald', 'berg'], ereignisse: ['berg:beimBetreten'], ort: { karte: 'berg', ziel: 1 } });
+  const r = await welt(p, () => {
+    const w = window.spiel.scene.getScene('Welt');
+    w.stand.erfuellt.push(...w.alleWuensche().filter((x) => x.karte !== 'see').map((x) => x.id));
+    w.dinge.forEach((d) => { if (d.baustelle && w.stand.erfuellt.includes(d.id)) d.fertig = true; });
+    const z = w.pfeilZiel();
+    return { karte: w.kartenName, fertig: w.kapitelFertig(), tuer: z?.feld?.karte || null };
+  });
+  pruefe(r.karte === 'berg' && !r.fertig && r.tuer === 'wald', `Pfeil: zeigt vom Berg zurück Richtung See (${JSON.stringify(r)})`);
+  await p.context().close();
+}
 // 8. Karten-Knopf hochkant: liegt im Bild und nicht auf dem Menü-Knopf
 {
   const p = await spiel({ kapitel: 6, fertig: true, missionen: [] }, { handy: true });
