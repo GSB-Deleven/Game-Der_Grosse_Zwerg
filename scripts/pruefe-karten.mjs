@@ -50,6 +50,15 @@ for (const [name, k] of Object.entries(KARTEN)) {
       else if (/[1-9]/.test(c)) dinge.push({ was: `Tür ${c}`, x, y, b: 1, h: 1, tuer: true });
       else if (c === '0') dinge.push({ was: 'Auslöser', x, y, b: 1, h: 1, tuer: true });
     }));
+    // Nach allen Aufgaben: Verwandlungen aus den Ereignissen (z.B. Schnee vor der Höhle schmilzt)
+    if (gebaut) {
+      for (const schritte of Object.values(k.ereignisse || {})) {
+        for (const st of [].concat(schritte)) {
+          if (!st?.verwandle) continue;
+          g.forEach((r, y) => r.forEach((c, x) => { if (c === st.verwandle.von) fest[y][x] = !!LEGENDE[st.verwandle.zu]?.fest; }));
+        }
+      }
+    }
     // Startpunkte: @ und Felder neben Türen
     const start = [];
     g.forEach((r, y) => r.forEach((c, x) => {

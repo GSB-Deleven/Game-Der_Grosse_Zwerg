@@ -1,4 +1,5 @@
 // KAPITEL 3 – Der dunkle Wald: Glühwürmchen zeigen den Weg
+// Aufgaben: Mira Licht bringen und zu ihrer Mama begleiten, Fenns Glühwürmchen einfangen
 export default {
   name: 'Der dunkle Wald',
   musik: 'wald',
@@ -11,13 +12,13 @@ export default {
     '<......*.<.*..<<.*<*<.<.<<..<..T.<',
     '<.T<..T..*.T.T.*..<...<......T.<T<',
     '<....T<..*<*T...<..<..*.**..*..T*<',
-    '<.<...T...T.....*T..<..T.........<',
+    '<.<...T...T.....*T..<..T.....w...<',
     '<.......T.....*T.<..<.*.<<.....<T<',
     '<*......::::::::::.T......:::::::2',
     '<...*...:...<<*..:.....T.T:.T.**<<',
     '<..T*.T.:.*.....<:T..T...T:..<*..<',
     '<..(....:....<..*:.*......:<<..*.<',
-    '<...<.T.:.<.<<,,,:,,,..<..:**...T<',
+    '<...<fT.:.<.<<,,,:,,,..<..:**...T<',
     '1::::::::T...<P,P:,,,T.<..:.<.<<.<',
     '<....<.......*,m,:P,,.*.T.:.....*<',
     '<..<..<<*...**,,,:,,P<.*..:.<..<.<',
@@ -46,10 +47,42 @@ export default {
       stimme: { hoehe: 1.8, tempo: 1.05 },
       licht: 70,
       lichtNachErfuellt: true,
-      wunsch: 'fackel',
-      sagt: 'Huhu … ich habe mich verlaufen und fürchte mich im Dunkeln. Bringst du mir Licht von der Feuerschale?',
-      danke: 'Oh, wie schön hell! Jetzt habe ich keine Angst mehr. Danke!',
+      // zuerst Licht bringen, dann Mira zu ihrer Mama begleiten (sie läuft hinter dem Grossen Zwerg her)
+      wuensche: [
+        { wunsch: 'fackel', sagt: 'Huhu … ich habe mich verlaufen und fürchte mich im Dunkeln. Bringst du mir Licht von der Feuerschale?', danke: 'Oh, wie schön hell! Jetzt habe ich keine Angst mehr. Danke!' },
+        {
+          wunsch: 'begleiten',
+          ziel: [30, 4],
+          sagt: 'Bringst du mich zu meiner Mama? Sie wartet beim Weg zum Berg. Ich laufe hinter dir her!',
+          unterwegs: 'Ich bin direkt hinter dir! Mit Licht ist der Wald gar nicht gruselig.',
+          danke: 'Mama! Da bist du ja! Danke, Grosser Zwerg!',
+        },
+      ],
       danach: 'Mit Licht ist der Wald gar nicht so gruselig.',
+    },
+    w: {
+      name: 'Mama Moosbart',
+      aussehen: 'waldmama',
+      stimme: { hoehe: 1.2 },
+      licht: 50,
+      sagt: 'Danke, dass du auf meine Mira aufpasst! Im dunklen Wald verirrt man sich so schnell.',
+    },
+    f: {
+      name: 'Laternenmacher Fenn',
+      aussehen: 'fenn',
+      stimme: { hoehe: 0.7, tempo: 0.9 },
+      licht: 60,
+      lichtNachErfuellt: true,
+      // Glühwürmchen einfangen: Tier-Variante der Hühner, sie leuchten im Dunkeln
+      wunsch: 'huehner',
+      tier: 'kaefer',
+      bild: 'kaefer2',
+      anzahl: 3,
+      ausreisser: [[9, 13], [11, 8], [20, 17]],
+      sagt: 'Oje! Meine Glühwürmchen sind aus der Laterne geflogen. Jetzt ist es so dunkel! Fängst du sie wieder ein? Lauf einfach zu ihnen hin.',
+      weiter: 'Summ, summ! Da ist eins! Noch {rest}!',
+      danke: 'Alle meine Glühwürmchen sind wieder da! Jetzt leuchtet meine Laterne wieder. Danke!',
+      danach: 'Glühwürmchen sind die schönsten Lampen im ganzen Wald.',
     },
   },
 };

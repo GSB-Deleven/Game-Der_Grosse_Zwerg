@@ -91,6 +91,8 @@ Weitere Möglichkeiten:
 | `wuensche: [{ wunsch, sagt, danke }, …]` | Mehrere Wünsche nacheinander (wie bei Füürio) |
 | `anzahl: 3` | Braucht 3 Stück (Blase zeigt «1/3») |
 | `wunsch: 'huehner'`, `anzahl: 3`, `ausreisser: [[x, y], …]` | **Hühner einfangen:** Hühner laufen an diesen Stellen herum. Beim ersten Hinlaufen flattern sie davon, beim zweiten Mal hüpfen sie zurück zur Figur (`weiter: 'Noch {rest}!'`) |
+| `tier: 'schaf'` / `'zicklein'` / `'kaefer'` (zusätzlich zu `huehner`), `bild: 'zicklein0'` | **Andere Tiere einfangen:** gleich wie Hühner, aber Schafe, Zicklein (Gipfel) oder Glühwürmchen (`kaefer`, leuchten im Dunkeln, dunkler Wald). Ton und Licht stehen in `TIERE` oben in `Welt.js` |
+| `wunsch: 'begleiten'`, `ziel: [x, y]` | **Begleiten:** Nach dem Reden läuft die Figur hinter dem Grossen Zwerg her. Der Pfeil zeigt mit Fähnchen zum Ziel; dort bleibt sie stehen (auch nach dem Neuladen). Texte: `sagt`, `unterwegs` (wenn man sie unterwegs antippt), `danke`. Beispiele: Mira im dunklen Wald, die Kinder auf dem Marktplatz |
 | `wunsch: 'suchen'`, `verstecke: [[x, y], …]` | **Versteckis:** Die Figur versteckt sich hinter einem dieser Dinge (Busch, Fass, Tanne …). Das richtige raschelt und kichert. Texte: `zaehlen`, `leer: [...]`, `gefunden` |
 | `selberSuchen: true`, `falsch: '…'` (in einem Wunsch) | **Selber suchen** (z. B. Farben): Der Pfeil zeigt die richtige Quelle erst, wenn man einmal das Falsche gebracht hat. `falsch` wird dann gesagt |
 | `geschenk: 'fackel'` | Gibt nach dem Helfen etwas mit |

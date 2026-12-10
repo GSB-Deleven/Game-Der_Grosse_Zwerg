@@ -1,4 +1,4 @@
-// KAPITEL 2 – Der Thronsaal: Königin Brunhild bittet um Hilfe
+// KAPITEL 2 – Der Thronsaal: Königin Brunhild bittet um Hilfe, Prinz Bodo will Versteckis spielen
 export default {
   name: 'Der Thronsaal',
   musik: 'schloss',
@@ -16,7 +16,7 @@ export default {
     'W#########||#########W',
     'W###I#####||#####I###W',
     'W#K#######||#######K#W',
-    'W#########||#########W',
+    'W#####p###||#########W',
     'WWWWWWWWWW1WWWWWWWWWWW',
   ],
   ausgaenge: {
@@ -43,6 +43,20 @@ export default {
       aussehen: 'berater',
       stimme: { hoehe: 0.65 },
       sagt: 'Die Königin hat schon auf dich gewartet.',
+    },
+    p: {
+      name: 'Prinz Bodo',
+      aussehen: 'prinz',
+      stimme: { hoehe: 1.9, tempo: 1.1 },
+      // Versteckis im Thronsaal: hinter Säulen, Fässern und Kisten
+      wunsch: 'suchen',
+      verstecke: [[4, 7], [17, 7], [4, 10], [17, 10], [19, 11], [2, 2]],
+      sagt: 'Ich bin Prinz Bodo! Im Schloss ist es sooo langweilig. Spielst du Versteckis mit mir? Du zählst!',
+      zaehlen: 'Eins … zwei … drei! Ich komme, kleiner Prinz!',
+      leer: ['Hier ist er nicht. Nur eine Staubflocke!', 'Hmm, leer. Wo ist er nur?', 'Hier ist er auch nicht. Nur ein Schmetterling!'],
+      gefunden: 'Gefunden! Hihi, du bist ein guter Sucher!',
+      danke: 'Juhu! Das war das lustigste Versteckis im ganzen Schloss!',
+      danach: 'Kommst du bald wieder und spielst mit mir?',
     },
     s: {
       name: 'Beraterin Ylva',

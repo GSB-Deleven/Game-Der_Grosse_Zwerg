@@ -21,7 +21,10 @@ const REDE_WUENSCHE = new Set(['mut', 'reden']);  // werden durch Reden erfüllt
 // Bild in der Wunsch-Blase, wenn es nicht gleich heisst wie der Wunsch
 const SELBER_SUCHEN_HILFE = 20000; // ms: so lange darf man selber suchen, dann hilft der Pfeil doch
 const TUER_RAND = 8; // Punkte: so weit neben einer Tür zählt man schon als «drin»
-const WUNSCH_BILD = { mut: 'herz', reden: 'ausruf', huehner: 'huhn0', suchen: 'lupe' };
+const WUNSCH_BILD = { mut: 'herz', reden: 'ausruf', huehner: 'huhn0', suchen: 'lupe', begleiten: 'fahne' };
+// Tiere zum Einfangen (Wunsch 'huehner', tier: …): welcher Ton, und ob sie im Dunkeln leuchten
+const TIERE = { huhn: { ton: 'gack' }, schaf: { ton: 'maeh' }, zicklein: { ton: 'maeh' }, kaefer: { ton: 'stern', leuchtet: 22 } };
+const BEGLEIT_ABSTAND = 20; // Punkte: so weit hinter dem Grossen Zwerg läuft, wer mitkommt
 
 export class Welt extends Phaser.Scene {
   constructor() { super('Welt'); }
@@ -61,6 +64,8 @@ export class Welt extends Phaser.Scene {
     this.heldLicht = this.karte.heldLicht ?? 60;
     this.fackelAn = true;
     this.suche = null; // laufendes Versteckis
+    this.begleiter = null; // wer gerade hinter dem Grossen Zwerg herläuft
+    this.spur = [];
   }
 
   create() {
@@ -349,6 +354,9 @@ export class Welt extends Phaser.Scene {
   // -------------------------------------------------------------------------
   erzeugeFigur(buchstabe, daten, x, y) {
     const id = `${this.kartenName}:${buchstabe}`;
+    // Wer schon begleitet wurde, wartet am Ziel
+    const begleitZiel = daten.ziel || daten.wuensche?.find((w) => w.wunsch === 'begleiten')?.ziel;
+    if (begleitZiel && this.stand.erfuellt.includes(id)) [x, y] = begleitZiel;
     const ding = {
       typ: 'figur', id, buchstabe, daten, feld: { x, y, b: 1, h: 1 }, gesprochen: false,
       naechstesBlinzeln: 1000 + Math.random() * 3000, blinzelnBis: 0, redenBis: 0, jubelnBis: 0,
@@ -450,7 +458,9 @@ export class Welt extends Phaser.Scene {
         const frei = i >= gefangen;
         const platz = frei ? { x: hx, y: hy } : this.platzBei(f);
         const s = this.add.image(platz.x * KACHEL + 8, platz.y * KACHEL + 12, `${tier}0`).setOrigin(0.5, 1).setDepth(platz.y * KACHEL + 12);
-        this.huehner.push({ s, tier, ziel: null, warte: Math.random() * 2000, pickt: 0, frei, besitzer: f, geflohen: false });
+        const q = TIERE[tier]?.leuchtet ? { x: s.x, y: s.y - 6, r: TIERE[tier].leuchtet } : null;
+        if (q) this.lichtQuellen.push(q);
+        this.huehner.push({ s, q, tier, ziel: null, warte: Math.random() * 2000, pickt: 0, frei, besitzer: f, geflohen: false });
       });
     }
     this.gluehwuermchen = [];
@@ -552,6 +562,7 @@ export class Welt extends Phaser.Scene {
       g.q.x = g.s.x; g.q.y = g.s.y;
     }
     for (const h of this.huehner) {
+      if (h.q) { h.q.x = h.s.x; h.q.y = h.s.y - 6; }
       if (h.fliegt) continue;
       if (h.frei && !this.zwischenszene && Phaser.Math.Distance.Between(h.s.x, h.s.y, this.held.x, this.held.y) < 14) { this.fangeHuhn(h); continue; }
       h.warte -= delta;
@@ -589,7 +600,7 @@ export class Welt extends Phaser.Scene {
 
   // Der Grosse Zwerg erreicht ein ausgebüxtes Huhn: beim ersten Mal flattert es davon, dann ist es gefangen
   fangeHuhn(h) {
-    spiele(h.tier === 'schaf' ? 'maeh' : 'gack');
+    spiele(TIERE[h.tier]?.ton || 'gack');
     h.fliegt = true;
     h.ziel = null;
     // im Bogen hüpfen/flattern
@@ -655,9 +666,15 @@ export class Welt extends Phaser.Scene {
     if (this.fackelAn || this.traegt === 'fackel') stanze(this.held.x, this.held.y - 16, r * flackern);
     for (const q of this.lichtQuellen) {
       if (q.bild && !q.bild.active) continue;
-      if (q.figur && (q.figur.versteckt || (q.nurWennErfuellt && !this.istErfuellt(q.figur.id)))) continue;
+      if (q.figur && (q.figur.versteckt || (q.nurWennErfuellt && !this.lichtAn(q.figur)))) continue;
+      if (q.figur) { q.x = q.figur.bild.x; q.y = q.figur.bild.y - 16; }
       stanze(q.x, q.y, q.r * flackern);
     }
+  }
+
+  // Licht einer Figur: nach dem erfüllten Wunsch (bei mehreren Wünschen schon nach dem ersten)
+  lichtAn(f) {
+    return this.istErfuellt(f.id) || (!!f.daten.wuensche && (this.stand.fortschritt[f.id] || 0) > 0);
   }
 
   // -------------------------------------------------------------------------
@@ -892,7 +909,7 @@ export class Welt extends Phaser.Scene {
       const p = this.cameras.main.getWorldPoint(zeiger.x, zeiger.y);
       const huhn = this.huehner.find((h) => Phaser.Math.Distance.Between(h.s.x, h.s.y - 6, p.x, p.y) < 10);
       if (huhn?.frei) { this.laufeZuHuhn(huhn); return; }
-      if (huhn) { spiele('gack'); this.tweens.add({ targets: huhn.s, y: huhn.s.y - 6, duration: 120, yoyo: true }); return; }
+      if (huhn) { spiele(TIERE[huhn.tier]?.ton || 'gack'); this.tweens.add({ targets: huhn.s, y: huhn.s.y - 6, duration: 120, yoyo: true }); return; }
       this.laufeZu(p.x, p.y);
     });
   }
@@ -937,7 +954,16 @@ export class Welt extends Phaser.Scene {
     const aufFeld = sichtbar.find((d) => tx0 >= d.feld.x && tx0 < d.feld.x + d.feld.b && ty0 >= d.feld.y && ty0 < d.feld.y + d.feld.h);
     const imBild = sichtbar.filter((d) => d.bild.getBounds().contains(wx, wy))
       .sort((a, b) => (a.typ === 'figur' ? 0 : 1) - (b.typ === 'figur' ? 0 : 1) || b.bild.depth - a.bild.depth);
-    const getroffen = aufFeld || imBild[0];
+    let getroffen = aufFeld || imBild[0];
+    // Beim Begleiten: Antippen beim Ziel führt genau dorthin (auch wenn dort z.B. der grosse Drache im Bild ist)
+    if (this.begleiter) {
+      const [bx, by] = this.wunschVon(this.begleiter).ziel;
+      if (Math.abs(tx0 - bx) <= 1 && Math.abs(ty0 - by) <= 1) {
+        const pfad = this.sucheWeg([{ x: bx, y: by }]);
+        if (pfad) { this.pfad = pfad; this.pfadLetztes = this.heldFeld(); this.haengtSeit = 0; this.pfadZiel = null; this.zeigeTippMarke(wx, wy); return; }
+        getroffen = null;
+      }
+    }
 
     let ziele;
     if (getroffen) ziele = this.felderUm(getroffen.feld);
@@ -1050,6 +1076,7 @@ export class Welt extends Phaser.Scene {
     this.heldSchatten.setPosition(this.held.x, this.held.y - 1);
     this.getragen.setPosition(this.held.x, this.held.y - 50 + (this.laufend ? Math.round(Math.abs(Math.sin(this.laufPhase * Math.PI * 2))) * -1 : 0));
 
+    this.folgeBegleiter(zeit, dt);
     this.pruefeAusgang();
     this.pruefeAusloeser();
     this.aktualisierePfeil(zeit);
@@ -1294,6 +1321,7 @@ export class Welt extends Phaser.Scene {
     }
     if (REDE_WUENSCHE.has(d.wunsch)) return this.erfuelle(figur, true);
     if (d.wunsch === 'suchen') return this.starteVersteckis(figur);
+    if (d.wunsch === 'begleiten') return this.starteBegleiten(figur, d);
     if (this.traegt && d.falsch && this.traegt !== d.wunsch) {
       // Falsche Farbe gebracht: jetzt hilft der Pfeil
       figur.falschGebracht = true;
@@ -1312,6 +1340,72 @@ export class Welt extends Phaser.Scene {
     this.letzterWunsch = figur;
     if (figur.blase) this.tweens.add({ targets: figur.blase, scale: 1.3, duration: 150, yoyo: true });
     return this.sage(sprecher, text);
+  }
+
+  // BEGLEITEN: Die Figur läuft hinter dem Grossen Zwerg her, bis er sie zum Ziel gebracht hat
+  async starteBegleiten(figur, d) {
+    if (this.begleiter === figur) return this.sage(figur, d.unterwegs || 'Ich bin direkt hinter dir!');
+    if (this.begleiter) return this.sage(figur, d.warte || 'Bring zuerst die andere Person hin, dann komme ich mit!');
+    this.letzterWunsch = figur;
+    figur.wunschSeit = this.time.now;
+    figur.blase?.destroy();
+    figur.blase = null;
+    for (let fy = figur.feld.y; fy < figur.feld.y + figur.feld.h; fy++) {
+      for (let fx = figur.feld.x; fx < figur.feld.x + figur.feld.b; fx++) this.setzeFest(fx, fy, false);
+    }
+    this.begleiter = figur;
+    this.spur = [];
+    figur.jubelnBis = this.time.now + 900;
+    await this.sage(figur, d.sagt);
+  }
+
+  folgeBegleiter(zeit, dt) {
+    const f = this.begleiter;
+    if (!f) return;
+    // Spur des Grossen Zwergs merken, die Figur läuft ihr nach
+    const letzte = this.spur[this.spur.length - 1];
+    if (!letzte || Phaser.Math.Distance.Between(letzte.x, letzte.y, this.held.x, this.held.y) > 2) this.spur.push({ x: this.held.x, y: this.held.y });
+    let ziel = null;
+    for (let i = this.spur.length - 1, weg = 0; i > 0; i--) {
+      weg += Phaser.Math.Distance.Between(this.spur[i].x, this.spur[i].y, this.spur[i - 1].x, this.spur[i - 1].y);
+      if (weg >= BEGLEIT_ABSTAND) { ziel = this.spur[i - 1]; this.spur.splice(0, Math.max(0, i - 2)); break; }
+    }
+    if (ziel) {
+      const dx = ziel.x - f.bild.x, dy = ziel.y - f.bild.y, d = Math.hypot(dx, dy);
+      const schritt = Math.min(d, (TEMPO + 10) * dt);
+      if (d > 0.5) { f.bild.x += (dx / d) * schritt; f.bild.y += (dy / d) * schritt; }
+    }
+    f.bild.setDepth(f.bild.y);
+    f.schatten?.setPosition(f.bild.x, f.bild.y - 1);
+    f.feld = { ...f.feld, x: Math.floor(f.bild.x / KACHEL) - Math.floor((f.feld.b - 1) / 2), y: Math.floor((f.bild.y - 3) / KACHEL) - (f.feld.h - 1) };
+    // Angekommen?
+    if (this.zwischenszene) return;
+    const [zx, zy] = this.wunschVon(f).ziel;
+    const px = zx * KACHEL + 8, py = (zy + 1) * KACHEL - 1;
+    if (Phaser.Math.Distance.Between(this.held.x, this.held.y, px, py) < 22 || Phaser.Math.Distance.Between(f.bild.x, f.bild.y, px, py) < 14) this.begleitenFertig(f, px, py, zx, zy);
+  }
+
+  async begleitenFertig(f, px, py, zx, zy) {
+    this.begleiter = null;
+    this.spur = [];
+    this.zwischenszene = true;
+    this.pfad = [];
+    this.pfadZiel = null;
+    this.held.setVelocity(0, 0);
+    // Die Figur geht auf ihren Platz (der Grosse Zwerg macht Platz, falls er dort steht)
+    const hf = this.heldFeld();
+    if (hf.x === zx && hf.y === zy) {
+      const frei = this.freiesNachbarfeld(zx, zy);
+      if (frei) this.held.setPosition(frei.x * KACHEL + 8, (frei.y + 1) * KACHEL - 4);
+    }
+    await new Promise((r) => this.tweens.add({ targets: f.bild, x: px, y: py, duration: 350, onUpdate: () => { f.bild.setDepth(f.bild.y); f.schatten?.setPosition(f.bild.x, f.bild.y - 1); }, onComplete: r }));
+    if (!this.lebt) return;
+    f.feld = { x: zx - Math.floor((f.feld.b - 1) / 2), y: zy - (f.feld.h - 1), b: f.feld.b, h: f.feld.h };
+    for (let fy = f.feld.y; fy < f.feld.y + f.feld.h; fy++) {
+      for (let fx = f.feld.x; fx < f.feld.x + f.feld.b; fx++) this.setzeFest(fx, fy, true);
+    }
+    this.zwischenszene = false;
+    await this.erfuelle(f, true);
   }
 
   // Ein Teil einer Bauaufgabe abliefern (z.B. 1 von 3 Steinen)
@@ -1771,6 +1865,11 @@ export class Welt extends Phaser.Scene {
   // Wohin soll der Hilfe-Pfeil zeigen?
   pfeilZiel() {
     if (this.zwischenszene) return null;
+    // Jemand läuft mit: zum Ziel
+    if (this.begleiter) {
+      const [bx, by] = this.wunschVon(this.begleiter).ziel;
+      return { x: bx * KACHEL + 8, y: (by + 1) * KACHEL, hoch: 14, feld: { x: bx, y: by }, begleitZiel: true };
+    }
     const offen = this.figuren.filter((d) => this.wunschVon(d).wunsch && d.id && !d.versteckt && !this.istErfuellt(d.id))
       .concat(this.dinge.filter((d) => d.baustelle && !d.fertig && !d.versteckt));
     const naechste = (liste) => liste.sort((a, b) =>
@@ -1799,7 +1898,7 @@ export class Welt extends Phaser.Scene {
     // Selber suchen (Farben, Teddy): zuerst ohne Pfeil. Hilft erst nach einer falschen Farbe oder nach 20 Sekunden.
     if (lw && this.wunschVon(this.letzterWunsch).selberSuchen && !this.letzterWunsch.falschGebracht && !this.istErfuellt(this.letzterWunsch.id)
       && this.time.now - (this.letzterWunsch.wunschSeit ?? -Infinity) < SELBER_SUCHEN_HILFE) return null;
-    if (lw && !this.istErfuellt(this.letzterWunsch.id) && !REDE_WUENSCHE.has(lw)) {
+    if (lw && !this.istErfuellt(this.letzterWunsch.id) && !REDE_WUENSCHE.has(lw) && lw !== 'begleiten') {
       const quelle = naechste(this.dinge.filter((d) => d.typ === 'quelle' && d.gibt === lw));
       if (quelle) return ziel(quelle);
       return this.ausgangZu(null, lw);
@@ -1876,7 +1975,8 @@ export class Welt extends Phaser.Scene {
   // Welches Bild neben den Randpfeil kommt: was man dort findet oder wer dort etwas braucht
   pfeilBildFuer(ziel, zeit) {
     let bild = null;
-    if (ziel.huhn) bild = `${ziel.huhn.tier}${Math.floor(zeit / 200) % 2}`;
+    if (ziel.begleitZiel) bild = 'fahne';
+    else if (ziel.huhn) bild = `${ziel.huhn.tier}${Math.floor(zeit / 200) % 2}`;
     else if (ziel.ding?.typ === 'quelle' && ziel.ding.gibt) bild = ziel.ding.gibt;
     else if (ziel.ding) { const d = this.wunschVon(ziel.ding); if (d.wunsch) bild = d.bild || WUNSCH_BILD[d.wunsch] || d.wunsch; }
     return bild && this.textures.exists(bild) ? bild : null;

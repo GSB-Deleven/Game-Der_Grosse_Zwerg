@@ -544,6 +544,15 @@ function teddy(t, cx, cy) {
 // ---------------------------------------------------------------------------
 // OBJEKTE (Gebäude und Deko)
 // ---------------------------------------------------------------------------
+// Steinmann: n Steine übereinander (unten gross, oben klein), beim dritten ein Fähnchen obendrauf
+function steinmannMalen(e, n, h) {
+  const steine = [[10, h - 6, 8.5, 5.5], [10, h - 14, 6, 4.5], [10, h - 21, 4, 3.5]].slice(0, n);
+  if (n === 3) teil(e, (t) => { rechteck(t, 10, 1, 1, 12, RAMPEN.holz); vieleck(t, [[11, 1], [17, 3.5], [11, 6]], R.stoffRot); });
+  for (const [x, y, rx, ry] of steine) {
+    teil(e, (t) => ellipse(t, x, y, rx, ry, R.stein));
+    teil(e, (t) => ellipse(t, x - rx * 0.3, y - ry * 0.35, rx * 0.4, ry * 0.3, R.stein, { licht: 0.6 }));
+  }
+}
 function mach(b, h, malen) { const e = new Ebene(b, h); malen(e); return e; }
 
 
@@ -1054,6 +1063,10 @@ const OBJEKTE = {
     for (const x of [9, 10, 11, 12, 13]) g.setze(x, 21, '#4a3a30');
     g.aufmalen(e);
   }),
+  // Steinmann auf dem Gipfel (Wegzeichen): drei Stufen, eine auf die andere gestapelt
+  steinmann1: () => mach(20, 14, (e) => steinmannMalen(e, 1, 14)),
+  steinmann2: () => mach(20, 22, (e) => steinmannMalen(e, 2, 22)),
+  steinmann3: () => mach(20, 36, (e) => steinmannMalen(e, 3, 36)),
   schneetanne: () => beschneie(OBJEKTE.tanne()),
   schneefels: () => beschneie(OBJEKTE.fels()),
   kuchen: () => mach(32, 40, (e) => { // der grösste Kuchen der Welt (drei Stockwerke)
@@ -1220,6 +1233,36 @@ function kleinteile() {
       g.aufmalen(e);
     });
   }
+  // Zicklein auf dem Gipfel (Tier-Variante der Hühner: tier 'zicklein')
+  for (let i = 0; i < 3; i++) {
+    t[`zicklein${i}`] = mach(16, 14, (e) => {
+      const frisst = i === 2, schritt = i === 1;
+      const FELL = ['#8a6a4a', '#c8a478', '#ecd8b8'];
+      teil(e, (x) => { for (const [bx, d] of [[5, 0], [7, schritt ? 1 : 0], [10, 0], [12, schritt ? -1 : 0]]) rechteck(x, bx + d, 9, 1, 4, ['#3a2a22', '#5a4434', '#6e5644']); });
+      teil(e, (x) => { ellipse(x, 9, 7.5, 5, 3.4, FELL); rechteck(x, 13, 5, 1, 2, FELL); });
+      const kx = frisst ? 3 : 3.5, ky = frisst ? 9 : 4.5;
+      teil(e, (x) => { ellipse(x, kx, ky, 2.4, 2.2, FELL); x.setze(kx + 1, ky - 3, '#8a7a6a'); x.setze(kx + 2, ky - 4, '#8a7a6a'); });
+      const g = new Ebene(16, 14);
+      g.setze(Math.round(kx) - 1, Math.round(ky) - 1, UMRISS); g.setze(Math.round(kx) - 1, Math.round(ky) + 2, '#ffffff'); g.setze(Math.round(kx), Math.round(ky) + 3, '#ffffff');
+      g.aufmalen(e);
+    });
+  }
+  // Glühwürmchen zum Einfangen (tier 'kaefer'): leuchtender Hinterleib, Flügel schlagen
+  for (let i = 0; i < 3; i++) {
+    t[`kaefer${i}`] = mach(12, 12, (e) => {
+      const g = new Ebene(12, 12);
+      const hell = i === 2 ? ['#fff8a0', '#ffffe0'] : ['#e8e040', '#fff8a0'];
+      for (const [x, y] of [[5, 8], [6, 8], [5, 9], [6, 9], [4, 8], [7, 8], [5, 10], [6, 10]]) g.setze(x, y, hell[0]);
+      for (const [x, y] of [[5, 9], [6, 9]]) g.setze(x, y, hell[1]);
+      for (const [x, y] of [[5, 5], [6, 5], [5, 6], [6, 6], [5, 7], [6, 7]]) g.setze(x, y, '#3a3040');
+      g.setze(5, 4, UMRISS); g.setze(6, 4, UMRISS); g.setze(4, 3, UMRISS); g.setze(7, 3, UMRISS);
+      const fl = i === 1 ? [[3, 4], [2, 4], [8, 4], [9, 4], [2, 5], [9, 5]] : [[3, 6], [2, 7], [8, 6], [9, 7], [3, 7], [8, 7]];
+      for (const [x, y] of fl) g.setze(x, y, '#c8d8f0');
+      g.aufmalen(e);
+    });
+  }
+  // Fähnchen: Wunsch-Bild fürs Begleiten («bring mich dorthin»)
+  t.fahne = mach(16, 16, (e) => teil(e, (x) => { rechteck(x, 4, 1, 2, 14, RAMPEN.holz); vieleck(x, [[6, 1], [14, 4], [6, 8]], R.stoffRot); rechteck(x, 2, 14, 6, 2, R.stein); }));
   t.honig = mach(16, 16, (e) => teil(e, (x) => {
     rechteck(x, 3, 5, 10, 10, ['#b86a10', '#f0a020', '#ffd870'], { rund: 2 }); rechteck(x, 3, 3, 10, 3, R.stoffRot); rechteck(x, 5, 8, 6, 4, RAMPEN.weiss);
     for (const px of [6, 7, 8, 9]) x.setze(px, 10, '#c88010');

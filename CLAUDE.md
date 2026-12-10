@@ -93,6 +93,12 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   Haus-Stufe 3 (Turm). Neue Karten: weide, nebelwald, muehle, trollbruecke, schlosskueche, winterdorf. Troll in
   `drache.js` (`baueTroll`), Schafe als Tier-Variante der Hühner (`tier: 'schaf'`). Vorschau: `galerie.html?nur=garde`.
 
+- Mehr Abwechslung (10.12.2026): neue Spielart «Begleiten» (`wunsch: 'begleiten'`, `starteBegleiten`/`folgeBegleiter`).
+  Gipfel: Zicklein einfangen (`tier: 'zicklein'`) und Steinmann bauen, erst dann schmilzt die Schneewehe vor der Höhle
+  (`verwandle` im Karten-`wennFertig`, Prüfskript kennt das). Wald: Glühwürmchen einfangen (`tier: 'kaefer'`, leuchten),
+  Mira hat jetzt zwei Wünsche (Licht, dann zu Mama Moosbart begleiten). Thronsaal: Prinz Bodo spielt Versteckis.
+  Marktplatz: Tilda, Bruno und Nella zu Füürio bringen, danach Abspann (`KAPITEL[5].wennFertig`).
+
 ## Offene Ideen
 - Issue #20: noch mehr Missionen, Zubehör für Füürio (Sattel, Halstuch).
 - Issue #11: echte Stimmen statt Plappern.

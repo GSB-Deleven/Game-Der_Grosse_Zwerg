@@ -103,10 +103,10 @@ Das Spiel füllt jeden Bildschirm aus. **Quer** liegt das Steuerkreuz rechts und
 | Kapitel | Orte | Was passiert |
 |---|---|---|
 | 1️⃣ **Die Zwergenfeste** | Dorf, Runen-Bibliothek, *3 Häuser, Mine* | Essen, Wasser, Äpfel und Bücher, Hühner einfangen und Versteckis: Der Grosse Zwerg hilft allen. Die frechen Kinder werden Freunde, und der Bote der Königin kommt. Freiwillig: in die Häuser gehen (Suppe kochen, Teddy suchen, Tee, Torvis Jacke) und in die Zwergenmine (Fackel, Kristalle, Leuchtpilze). |
-| 2️⃣ **Der Ruf der Königin** | Burghof, Thronsaal | Pony Flocke hat Hunger, die Gärtnerin braucht eine rote, gelbe und blaue Blume. Königin Brunhild erzählt vom Drachen. |
-| 3️⃣ **Die grosse Reise** | See, Tal, Wald, Berg | Trittsteine über den See, eine Brücke übers Tal, Glühwürmchen im dunklen Wald, eine Strickleiter und Mut für die ängstlichen Zwerge |
-| 4️⃣ **Der Drache** | Gipfel, Höhle | Die Fackel geht aus, zwei leuchtende Augen … *«Halt, lieber Drache, ich will dir nichts tun!»* Füürio wird ein Freund. |
-| 5️⃣ **Der Flug und das Fest** | Flug, Marktplatz | Auf Füürio über das ganze Reich bis zum Schloss. Die Königin ernennt beide zu Ehrenmitgliedern der Garde. |
+| 2️⃣ **Der Ruf der Königin** | Burghof, Thronsaal | Pony Flocke hat Hunger, die Gärtnerin braucht eine rote, gelbe und blaue Blume. Königin Brunhild erzählt vom Drachen, und Prinz Bodo spielt Versteckis im Thronsaal. |
+| 3️⃣ **Die grosse Reise** | See, Tal, Wald, Berg | Trittsteine über den See, eine Brücke übers Tal, im dunklen Wald Glühwürmchen für Laternenmacher Fenn einfangen und Mira zu ihrer Mama begleiten, eine Strickleiter und Mut für die ängstlichen Zwerge |
+| 4️⃣ **Der Drache** | Gipfel, Höhle | Auf dem Gipfel Hannis Zicklein einfangen und einen Steinmann bauen, dann schmilzt der Schnee vor der Höhle. Die Fackel geht aus, zwei leuchtende Augen … *«Halt, lieber Drache, ich will dir nichts tun!»* Füürio wird ein Freund. |
+| 5️⃣ **Der Flug und das Fest** | Flug, Marktplatz | Auf Füürio über das ganze Reich bis zum Schloss. Die Königin ernennt beide zu Ehrenmitgliedern der Garde, und der Grosse Zwerg bringt Tilda, Bruno und Nella zu Füürio. |
 | 🛡️ **Die Ehrengarde** | Zuhause, Missionen | Nach dem Abspann geht es weiter: 8 Missionen am Missionsbrett (Staudamm, Post fliegen, Schafe, Nebelwald, Mühle, Troll mit Zahnweh, Kuchen für die Königin, Winterfest), die nacheinander frei werden. Jede Mission baut das gemeinsame Zuhause aus (Zelt → Holzhütte → Steinhaus → Turm), bringt etwas für den Hof (Garten, Laternen, Nest für Füürio) oder neue Kleider. Ein Weg führt zurück ins Dorf, zu den Häusern und zur Mine. |
 
 <table>

@@ -112,6 +112,14 @@ export const KAPITEL = {
     karten: ['marktplatz'],
     start: 'marktplatz',
     startSzene: 'Flug',
+    // Die Kinder zu Füürio bringen, dann kommt der Abspann
+    wennFertig: [
+      { jubel: ['b', 'c', 'j', 'd'] },
+      { sage: ['d', 'Hihi, das kitzelt! So viele Freunde auf einmal!'] },
+      { sage: ['held', 'Das ist das schönste Fest im ganzen Zwergenreich!'] },
+      { warte: 600 },
+      { szene: 'Abspann' },
+    ],
   },
   // Nach dem Happy End: Missionen der Ehrengarde (siehe src/levels/missionen.js). Hört nie auf.
   6: {

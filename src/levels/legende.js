@@ -130,4 +130,10 @@ export const LEGENDE = {
   'λ': { fest: true, objekt: 'lore', breite: 2 },
   'ϑ': { fest: true, objekt: 'balken', hoehe: 2 },
   'ψ': { fest: true, objekt: 'kristall', gibt: 'kristall', leuchtet: 38 },
+
+  // Gipfel: Steinmann (Wegzeichen) – entsteht Stein für Stein
+  'ж': { boden: 'schnee', fest: true, objekt: 'steinmann1' },
+  'з': { boden: 'schnee', fest: true, objekt: 'steinmann2' },
+  'и': { boden: 'schnee', fest: true, objekt: 'steinmann3' },
+  'Ϙ': { boden: 'schnee', fest: true, objekt: 'schneehaufen' },           // Schneewehe vor der Drachenhöhle
 };

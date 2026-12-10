@@ -51,4 +51,9 @@ export const FIGUREN_AUSSEHEN = {
   winterkind: { typ: 'kind', haar: 'braun', kleid: 'weinrot', kopf: 'kapuze', kopfFarbe: 'weiss' },
   winterkind2: { typ: 'kind', haar: 'blond', kleid: 'gruen', kopf: 'kapuze', kopfFarbe: 'weinrot' },
   opa: { typ: 'zwerg', haar: 'weiss', bart: 'lang', kleid: 'braun', kopf: 'kapuze', kopfFarbe: 'weinrot', umhang: 'moos' },
+  // Mehr Abwechslung in Kapitel 2–4 (Dez. 2026)
+  bergzwergin: { typ: 'zwergin', haar: 'grau', kleid: 'weinrot', kopf: 'kapuze', kopfFarbe: 'weiss', umhang: 'braun' },
+  fenn: { typ: 'zwerg', haar: 'weiss', bart: 'lang', kleid: 'lila', kopf: 'kapuze', kopfFarbe: 'moos', umhang: 'blau' },
+  waldmama: { typ: 'zwergin', haar: 'blond', kleid: 'moos', kopf: 'stirnband', kopfFarbe: 'orange', umhang: 'braun' },
+  prinz: { typ: 'kind', haar: 'rot', kleid: 'lila', kopf: 'krone', kopfFarbe: 'gold' },
 };
