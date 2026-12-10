@@ -977,6 +977,8 @@ export class Welt extends Phaser.Scene {
     const start = this.heldFeld();
     const zielSet = new Set(ziele.map((z) => `${z.x},${z.y}`));
     if (zielSet.has(`${start.x},${start.y}`)) return [];
+    // Türen nur betreten, wenn man dorthin will: sonst landet man beim Vorbeilaufen ungewollt im Haus
+    const tueren = new Set(this.ausgangsFelder.filter((a) => a.karte).map((a) => `${a.x},${a.y}`));
     const vorher = new Map([[`${start.x},${start.y}`, null]]);
     const schlange = [start];
     while (schlange.length) {
@@ -984,7 +986,7 @@ export class Welt extends Phaser.Scene {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const n = { x: f.x + dx, y: f.y + dy };
         const k = `${n.x},${n.y}`;
-        if (vorher.has(k) || !this.istFrei(n.x, n.y)) continue;
+        if (vorher.has(k) || !this.istFrei(n.x, n.y) || (tueren.has(k) && !zielSet.has(k))) continue;
         vorher.set(k, f);
         if (zielSet.has(k)) {
           const pfad = [];
@@ -1872,8 +1874,14 @@ export class Welt extends Phaser.Scene {
       this.pfeil.setPosition(zielX, zielY + Math.sin(zeit / 180) * 3);
     } else {
       const winkel = Math.atan2(ziel.y - 10 - this.held.y, ziel.x - this.held.x);
-      const px = Phaser.Math.Clamp(cam.centerX + Math.cos(winkel) * 400, cam.x + 14, cam.right - 14);
-      const py = Phaser.Math.Clamp(cam.centerY + Math.sin(winkel) * 400, cam.y + 14, cam.bottom - 14);
+      let px = Phaser.Math.Clamp(cam.centerX + Math.cos(winkel) * 400, cam.x + 14, cam.right - 14);
+      let py = Phaser.Math.Clamp(cam.centerY + Math.sin(winkel) * 400, cam.y + 14, cam.bottom - 14);
+      // nicht auf Pause-Knopf, Steuerkreuz, Helfen-Knopf oder Herzen legen: Richtung Bildmitte schieben
+      const ui = this.registry.get('istUiBereich');
+      const z = this.cameras.main.zoom;
+      for (let i = 0; ui && i < 60 && ui({ x: (px - cam.x) * z, y: (py - cam.y) * z }); i++) {
+        px += (cam.centerX - px) * 0.08; py += (cam.centerY - py) * 0.08;
+      }
       const puls = 1 + Math.sin(zeit / 150) * 0.1;
       // am Rand grösser als über einem Ziel, damit Kinder ihn sicher sehen
       this.pfeil.setPosition(px, py).setRotation(winkel - Math.PI / 2).setScale(1.3 * puls).setAlpha(1);

@@ -211,3 +211,4 @@ Nach dem Abspann wählt man Missionen am Missionsbrett. So kommt eine neue dazu:
 - `npm run dev` und im Browser `?kapitel=3` anhängen, um direkt ins Kapitel zu springen
 - `KAPITEL=3 node tests/durchlauf.mjs` – spielt das Kapitel automatisch durch
 - `node tests/zusatz.mjs` – lädt einen Ehrengarde-Spielstand und spielt Häuser und Mine dem Pfeil nach durch
+- `KAPITEL=3 node tests/erkunden.mjs` – spielt das Kapitel wie ein wildes Kind (kreuz und quer, Tippen, Menü) und meldet Fehler

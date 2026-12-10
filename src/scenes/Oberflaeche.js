@@ -34,6 +34,8 @@ export class Oberflaeche extends Phaser.Scene {
 
     this.registry.set('touchRichtung', { x: 0, y: 0 });
     this.registry.set('istSteuerung', (p) => this.steuerZonen.some((z) => z(p)));
+    // Wo auf dem Bildschirm Knöpfe oder die Herzen liegen: dort soll der Randpfeil nicht hin
+    this.registry.set('istUiBereich', (p) => this.steuerZonen.some((z) => z(p)) || this.imHerzKasten(p));
 
     const ev = this.game.events;
     ev.on('herzen', this.setzeHerzen, this);
@@ -54,6 +56,7 @@ export class Oberflaeche extends Phaser.Scene {
       ev.off('ortBanner', this.zeigeOrt, this);
       ev.off('einstellungen', this.neueEinstellungen, this);
       this.registry.set('istSteuerung', null);
+      this.registry.set('istUiBereich', null);
       this.registry.set('touchRichtung', { x: 0, y: 0 });
     });
   }
@@ -112,6 +115,12 @@ export class Oberflaeche extends Phaser.Scene {
     this.ortHerzen = { max: 0, voll: 0 };
   }
 
+  imHerzKasten(p) {
+    if (!this.herzBox.visible) return false;
+    const b = this.herzKasten, x = this.herzBox.x, y = this.herzBox.y;
+    return !!b && p.x > x + b.x - 8 && p.x < x + b.x + b.b + 8 && p.y > y + b.y - 8 && p.y < y + b.y + b.h + 8;
+  }
+
   // Gesamtzahl (für Meilensteine usw.) – angezeigt werden die Herzen dieses Ortes
   setzeHerzen(n) { this.herzAnzahl = n; }
 
@@ -133,6 +142,7 @@ export class Oberflaeche extends Phaser.Scene {
     const { proReihe } = this.herzPlatz(0);
     const reihen = Math.ceil(max / proReihe);
     const breite = 24 + Math.min(max, proReihe) * 30;
+    this.herzKasten = { x: 12, y: 12, b: breite, h: 26 + reihen * 30 };
     this.herzHintergrund.clear().fillStyle(0x1b1420, 0.7).fillRoundedRect(12, 12, breite, 26 + reihen * 30, 16);
   }
 

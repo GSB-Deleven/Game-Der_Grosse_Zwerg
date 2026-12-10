@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 const BASIS = process.env.SPIEL_URL || 'http://localhost:5173/Game-Der_Grosse_Zwerg/';
 const A = 0, B = 1, SELECT = 8, START = 9, LINKS = 14, RECHTS = 15;
 const pruefe = (ok, text) => { console.log(`${ok ? '✔' : '✘'} ${text}`); if (!ok) process.exitCode = 1; };
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 
 for (const nummer of [0, 1]) {
   console.log(`\nController als Nummer ${nummer}:`);

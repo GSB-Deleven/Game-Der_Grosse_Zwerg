@@ -10,7 +10,7 @@ const BILDER = process.env.BILDER || 'test-bilder';
 fs.mkdirSync(BILDER, { recursive: true });
 const pruefe = (ok, text) => { console.log(`${ok ? '✔' : '✘'} ${text}`); if (!ok) process.exitCode = 1; };
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const fehler = [];
 page.on('pageerror', (e) => fehler.push(e.message));

@@ -51,7 +51,8 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   → Löser spielt wie ein Kind (folgt dem Pfeil) durch Kapitel 1–5, Abspann und alle Missionen (~12 Min.).
   `KAPITEL=6` = nur Missionen. `node tests/controller.mjs` (gleiche SPIEL_URL) prüft den Weg nur mit Controller,
   `node tests/cloud.mjs` den Cloud-Speicher, `node tests/tueren.mjs` Türen und Hühner-Pfeil (~1 Min.),
-  `node tests/zusatz.mjs` die freiwilligen Orte mit altem Spielstand (~8 Min.). Bildschirmfotos in `test-bilder/`. Hänger-Erkennung nach 90 s mit Foto `fehler.png`.
+  `node tests/zusatz.mjs` die freiwilligen Orte mit altem Spielstand (~8 Min.), `node tests/erkunden.mjs` spielt wie ein
+  wildes Kind (kreuz und quer, `HANDY=1` hochkant, `FOLGT=0.5` halb dem Pfeil nach). Hier im Container: `CHROMIUM=/opt/pw-browsers/chromium` setzen. Bildschirmfotos in `test-bilder/`. Hänger-Erkennung nach 90 s mit Foto `fehler.png`.
 - Im Browser: `?kapitel=N` springt in ein Kapitel, `?schnell` verkürzt Wartezeiten.
 - Bekannt: Einmal hing der Löser im dunklen Wald (Kapitel 3), danach nicht mehr reproduzierbar.
 
@@ -84,6 +85,9 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   nach dem Ankommen erst wieder, wenn man weg war (`ausgangGesperrt`). Hühnersuche bleibt nach Ortswechsel im Pfeil
   (`fortschritt[id] = 0` beim Auftrag), Randpfeil ist grösser und zeigt bei jeder Aufgabe
   ein Bild, was dort wartet (`pfeilBildFuer()`). «Selber suchen» bekommt den Pfeil nach 20 s (`SELBER_SUCHEN_HILFE`).
+
+- Spieltest (10.12.2026): Randpfeil weicht Pause-Knopf, Steuerkreuz, Helfen-Knopf und Herzen aus (`istUiBereich`).
+  Tippen auf eine Figur neben einer Haustür führt nicht mehr ungewollt ins Haus (`sucheWeg` meidet fremde Türen).
 
 ## Offene Ideen
 - Issue #20: weitere Missionen (Mühle nach Sturm reparieren, Troll mit Zahnweh, Nebel im Wald/Laternen,
