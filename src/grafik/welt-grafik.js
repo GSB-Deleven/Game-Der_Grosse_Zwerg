@@ -555,6 +555,15 @@ function steinmannMalen(e, n, h) {
 }
 function mach(b, h, malen) { const e = new Ebene(b, h); malen(e); return e; }
 
+function glockenGestell(farbe) {
+  return mach(20, 28, (e) => {
+    teil(e, (t) => { rechteck(t, 1, 4, 3, 24, RAMPEN.holz); rechteck(t, 16, 4, 3, 24, RAMPEN.holz); rechteck(t, 0, 2, 20, 3, RAMPEN.holz, { rund: 1 }); });
+    teil(e, (t) => rechteck(t, 9, 5, 2, 3, RAMPEN.stahl), { umriss: false });
+    teil(e, (t) => { ellipse(t, 10, 13, 5.5, 5.5, farbe, { nurOben: 13 }); rechteck(t, 4.5, 13, 11, 4, farbe); rechteck(t, 3, 16, 14, 2, farbe, { rund: 1 }); });
+    teil(e, (t) => ellipse(t, 10, 19.5, 1.6, 1.6, RAMPEN.gold));
+  });
+}
+
 
 // --- Hilfen für die Ehrengarde-Bilder
 const SCHNEE = ['#9ab0d0', '#d8e6f6', '#ffffff'];
@@ -1038,6 +1047,30 @@ const OBJEKTE = {
     teil(e, (t) => rechteck(t, 3, 4, 6, 6, ['#2a2a36', '#3e3e4e', '#5a5a6a']), { umriss: false });
     return e;
   },
+  // Glockenspiel (Mission «Das Glockenspiel»): eine Glocke im Holzgestell, jede in ihrer Farbe
+  glocke_rot: () => glockenGestell(RAMPEN.rot),
+  glocke_gelb: () => glockenGestell(RAMPEN.gelb),
+  glocke_blau: () => glockenGestell(RAMPEN.blau),
+  glocke_gruen: () => glockenGestell(RAMPEN.gruen),
+  notenpult: () => mach(16, 22, (e) => { // Notenständer mit leerem Blatt
+    teil(e, (t) => { rechteck(t, 7, 9, 2, 12, RAMPEN.stahl); rechteck(t, 4, 20, 8, 2, RAMPEN.stahl); });
+    teil(e, (t) => { vieleck(t, [[1, 2], [15, 2], [14, 11], [2, 11]], RAMPEN.holz); rechteck(t, 4, 3, 8, 7, RAMPEN.weiss); });
+  }),
+  laubhaufen: () => mach(22, 14, (e) => { // Haufen aus Herbstblättern (Versteck für Wuschel)
+    teil(e, (t) => { ellipse(t, 11, 9, 10, 5, RAMPEN.orange); ellipse(t, 7, 7, 5, 3.5, RAMPEN.rot, { licht: 0.4 }); ellipse(t, 15, 7, 4.5, 3, RAMPEN.gelb); });
+    const g = new Ebene(22, 14);
+    for (const [x, y, f] of [[4, 9, '#8e2f17'], [9, 5, '#fff0a0'], [13, 10, '#8a4a12'], [17, 8, '#cf5329'], [11, 8, '#a8862b']]) { g.setze(x, y, f); g.setze(x + 1, y, f); }
+    g.aufmalen(e);
+  }),
+  herbstbaum: () => { // Laubbaum in Herbstfarben
+    const e = OBJEKTE.laubbaum();
+    for (let y = 0; y < e.h; y++) for (let x = 0; x < e.b; x++) {
+      if (!e.voll(x, y)) continue;
+      const [r, g, b] = e.farbe(x, y);
+      if (g > r + 8 && g > b) { const h = (r + g + b) / 3; e.setze(x, y, h > 130 ? '#f5b25a' : h > 80 ? '#d9822b' : '#8a4a12'); }
+    }
+    return e;
+  },
   bienenstock: () => mach(18, 22, (e) => { // Bienenkorb aus Stroh auf einem Pfosten
     teil(e, (t) => rechteck(t, 7, 15, 4, 7, RAMPEN.holz));
     teil(e, (t) => { ellipse(t, 9, 9, 8, 8, R.heu, { nurOben: 15 }); rechteck(t, 1, 9, 16, 7, R.heu); for (const y of [4, 7, 10, 13]) for (let x = 0; x < 18; x++) if (t.voll(x, y)) t.setze(x, y, R.heu[0]); ellipse(t, 9, 13, 2, 1.6, ['#1a1208', '#2a1e10', '#3a2a18']); });
@@ -1283,6 +1316,30 @@ function kleinteile() {
     const g = new Ebene(16, 16); for (const [px, py] of [[6, 10], [7, 9], [8, 10], [9, 9], [10, 10]]) g.setze(px, py, '#7a6a50'); g.aufmalen(e);
   });
   t.ei = mach(16, 16, (e) => teil(e, (x) => { ellipse(x, 8, 9, 5, 6.2, ['#c8a878', '#f4e4c8', '#fffaf0']); x.setze(6, 6, '#ffffff'); }));
+  // Noten: Wunsch-Bild fürs Glockenspiel (Melodie nachspielen)
+  t.noten = mach(16, 16, (e) => teil(e, (x) => {
+    ellipse(x, 4, 12.5, 2.8, 2.2, RAMPEN.schwarz); ellipse(x, 11.5, 11, 2.8, 2.2, RAMPEN.schwarz);
+    rechteck(x, 6, 3, 1.5, 10, RAMPEN.schwarz); rechteck(x, 13.5, 1.5, 1.5, 10, RAMPEN.schwarz);
+    vieleck(x, [[6, 3], [15, 1], [15, 4], [6, 6]], RAMPEN.schwarz);
+  }));
+  // Pfote: Wunsch-Bild für «Spuren folgen» und Pfotenabdruck auf dem Boden
+  t.pfote = mach(16, 16, (e) => teil(e, (x) => {
+    ellipse(x, 8, 10.5, 4, 3.4, RAMPEN.braun);
+    for (const [px, py] of [[3.5, 6], [6.5, 3.5], [9.5, 3.5], [12.5, 6]]) ellipse(x, px, py, 1.7, 2, RAMPEN.braun);
+  }));
+  t.spur = mach(8, 8, (e) => teil(e, (x) => {
+    ellipse(x, 4, 5.5, 2, 1.7, ['#3a2414', '#4a2e1a', '#5a3a22']);
+    for (const [px, py] of [[1.5, 3], [3.2, 1.6], [4.8, 1.6], [6.5, 3]]) x.setze(px, py, '#4a2e1a');
+  }, { umriss: false }));
+  // Belohnungen für Füürio
+  t.halstuch = mach(16, 16, (e) => {
+    teil(e, (x) => { rechteck(x, 1, 3, 14, 4, ['#7a1a2a', '#c8304a', '#f06a80'], { rund: 1 }); vieleck(x, [[3, 6], [13, 6], [8, 15]], ['#7a1a2a', '#c8304a', '#f06a80']); });
+    const g = new Ebene(16, 16); for (const [px, py] of [[3, 4], [8, 5], [12, 4], [6, 8], [10, 8], [8, 11]]) g.setze(px, py, '#fff4e8'); g.aufmalen(e);
+  });
+  t.sattel = mach(16, 16, (e) => {
+    teil(e, (x) => { vieleck(x, [[1, 6], [4, 4], [9, 7], [14, 3], [15, 6], [13, 10], [3, 10]], RAMPEN.leder); });
+    teil(e, (x) => { for (let i = 3; i < 14; i++) x.setze(i, 10, RAMPEN.gold[1]); rechteck(x, 7, 10, 1, 4, RAMPEN.leder); rechteck(x, 5, 13, 5, 2, RAMPEN.gold); }, { umriss: false });
+  });
   t.schneeball = mach(16, 16, (e) => teil(e, (x) => { ellipse(x, 8, 9, 6, 6, SCHNEE); x.setze(6, 6, '#ffffff'); x.setze(10, 11, '#b8c8e0'); }));
   return t;
 }

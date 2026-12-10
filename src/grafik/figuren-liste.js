@@ -56,4 +56,12 @@ export const FIGUREN_AUSSEHEN = {
   fenn: { typ: 'zwerg', haar: 'weiss', bart: 'lang', kleid: 'lila', kopf: 'kapuze', kopfFarbe: 'moos', umhang: 'blau' },
   waldmama: { typ: 'zwergin', haar: 'blond', kleid: 'moos', kopf: 'stirnband', kopfFarbe: 'orange', umhang: 'braun' },
   prinz: { typ: 'kind', haar: 'rot', kleid: 'lila', kopf: 'krone', kopfFarbe: 'gold' },
+  // Mission «Das Glockenspiel»
+  bimbam: { typ: 'zwerg', haar: 'grau', bart: 'zoepfe', kleid: 'weinrot', kopf: 'federhelm', kopfFarbe: 'gold', umhang: 'lila' },
+  trulla: { typ: 'zwergin', haar: 'kastanie', kleid: 'rosa', kopf: 'stirnband', kopfFarbe: 'gold', umhang: 'weinrot' },
+  tanzkind: { typ: 'kind', haar: 'blond', kleid: 'blau', kopf: 'stirnband', kopfFarbe: 'rosa' },
+  // Mission «Wo ist Wuschel?»
+  ronja: { typ: 'kind', haar: 'kastanie', kleid: 'orange', kopf: 'kapuze', kopfFarbe: 'gruen' },
+  foersterin: { typ: 'zwergin', haar: 'rot', kleid: 'gruen', kopf: 'kapuze', kopfFarbe: 'braun', umhang: 'braun' },
+  pilzsammler: { typ: 'zwerg', haar: 'braun', bart: 'kurz', kleid: 'beige', kopf: 'nasenhelm', kopfFarbe: 'kupfer' },
 };

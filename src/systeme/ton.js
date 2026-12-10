@@ -44,7 +44,19 @@ function rauschen(start, dauer, laut = 0.05, filter = 2000) {
   q.start(t);
 }
 
+// Glockenspiel: jede Glocke hat ihren eigenen Ton (0 rot, 1 gelb, 2 blau, 3 grün)
+const GLOCKEN = [523, 659, 784, 1047];
+export function glocke(nr) {
+  tonStart();
+  const f = GLOCKEN[nr % GLOCKEN.length];
+  note(f, 0, 0.7, { typ: 'triangle', laut: 0.14 });
+  note(f * 2, 0, 0.35, { typ: 'sine', laut: 0.04 });
+  note(f * 3.01, 0, 0.18, { typ: 'sine', laut: 0.02 });
+}
+
 const TOENE = {
+  bong: () => { note(196, 0, 0.35, { typ: 'triangle', laut: 0.1, gleiten: 0.85 }); note(185, 0.12, 0.3, { typ: 'triangle', laut: 0.08, gleiten: 0.85 }); },
+  wuff: () => { note(330, 0, 0.09, { typ: 'square', laut: 0.05, gleiten: 0.6 }); note(300, 0.14, 0.1, { typ: 'square', laut: 0.05, gleiten: 0.6 }); rauschen(0, 0.08, 0.03, 900); rauschen(0.14, 0.08, 0.03, 900); },
   aufheben: () => { note(523, 0, 0.08); note(784, 0.07, 0.14); note(1047, 0.14, 0.12, { typ: 'triangle' }); },
   herz: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * 0.08, 0.2, { typ: 'triangle', laut: 0.12 })); },
   knopf: () => note(660, 0, 0.05, { typ: 'triangle', laut: 0.1 }),

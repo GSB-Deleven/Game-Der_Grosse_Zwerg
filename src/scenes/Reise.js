@@ -5,7 +5,7 @@ import { knopf } from '../systeme/knopf.js';
 import { spiele } from '../systeme/ton.js';
 import { spieleMusik } from '../systeme/musik.js';
 import { sprich, verstummen } from '../systeme/stimme.js';
-import { sichere } from '../systeme/speichern.js';
+import { sichere, ladeEinstellungen } from '../systeme/speichern.js';
 import { heldTexturen } from '../grafik/figur-texturen.js';
 import { reisekarteTexturen } from '../grafik/reisekarte.js';
 import { ORTE, WEGE, reiseWeg, ankunft, bekannteOrte } from '../levels/reisekarte.js';
@@ -318,7 +318,9 @@ export class Reise extends Phaser.Scene {
     this.zurueckKnopf = knopf(this, 90, 500, { text: 'Zurück', breite: 150, hoehe: 54, groesse: 24, farbe: 0x5c5460 }, () => this.zurueck()).setDepth(100);
     this.ui.push(this.zurueckKnopf);
     // Hinweis für Eltern (Kinder hören es vorgelesen)
-    this.hinweis = this.add.text(480, 92, 'Pfeiltasten / WASD: aussuchen · Leertaste / Enter: losgehen', stil(16, '#f4e8c8', { strokeThickness: 0, backgroundColor: '#2a1c14', padding: { x: 10, y: 4 } })).setOrigin(0.5, 0.5).setDepth(100).setAlpha(0.92);
+    const einst = ladeEinstellungen();
+    const touch = einst.touch === 'an' || (einst.touch !== 'aus' && this.sys.game.device.input.touch);
+    this.hinweis = this.add.text(480, 92, touch ? 'Tippe auf einen Ort, dann reist der Zwerg dorthin' : 'Pfeiltasten / WASD: aussuchen · Leertaste / Enter: losgehen', stil(16, '#f4e8c8', { strokeThickness: 0, backgroundColor: '#2a1c14', padding: { x: 10, y: 4 } })).setOrigin(0.5, 0.5).setDepth(100).setAlpha(0.92);
     this.ui.push(this.hinweis);
     // Am Anfang steht der Rahmen dort, wo der Zwerg gerade ist
     this.markiere(Math.max(0, this.ziele.indexOf(this.von)), { still: true });

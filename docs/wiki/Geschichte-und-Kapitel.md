@@ -68,5 +68,7 @@ Geschaffte Missionen stehen dort als Fähnchen und lassen sich von der Karte aus
 | Der Troll mit Zahnweh | Troll Gromm bei der Brücke braucht Honig vom Bienenkorb und warmen Tee. Lotti traut sich erst nicht über die Brücke. | Nest für Füürio |
 | Kuchen für die Königin | Mehl, Eier und Beeren für den Hofkoch, Blumen in drei Farben für den Tisch. Am Schluss kommt die Königin. | Festgewand (lila mit Gold) |
 | Das Winterfest | Schneekugeln holen und einen Schneezwerg mit Hörnerhelm bauen, Tee für Opa Brumli, Versteckis im Schnee. | Haus mit Turm |
+| Das Glockenspiel | Meister Bimbam hat das Lied für die Königin vergessen: Er spielt es auf vier farbigen Glocken vor, der Grosse Zwerg spielt es nach (zwei Teile, drei und vier Töne). Wasser für Sängerin Trulla, eine gelbe Blume für Tanzkind Mia. | Halstuch für Füürio |
+| Wo ist Wuschel? | Ronjas Hund ist im Herbstwald weggelaufen. Pfotenspuren führen durch den Wald zum Laubhaufen, dann Wuschel nach Hause begleiten. Beeren für Pilzsammler Pilo, Tee für Försterin Fina. | Sattel für Füürio |
 
 Neue Missionen: siehe **Neues Level bauen** (Abschnitt «Neue Mission») oder ein Issue mit der Vorlage «Neue Mission» und **@claude**.

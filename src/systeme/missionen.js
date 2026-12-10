@@ -38,6 +38,7 @@ export function schliesseMissionAb(registry, id) {
   stand.herzen += 1;
   if (m.belohnung.haus !== undefined) stand.haus = Math.max(stand.haus || 0, m.belohnung.haus);
   if (m.belohnung.hof) stand.hof = [...new Set([...(stand.hof || []), m.belohnung.hof])];
+  if (m.belohnung.fueurio) stand.fueurio = [...new Set([...(stand.fueurio || []), m.belohnung.fueurio])];
   if (m.belohnung.kleid) {
     stand.kleider = [...new Set([...(stand.kleider || ['standard']), m.belohnung.kleid])];
     stand.kleid = m.belohnung.kleid;

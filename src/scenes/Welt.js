@@ -3,9 +3,9 @@ import { KARTEN, KAPITEL } from '../levels/index.js';
 import { LEGENDE } from '../levels/legende.js';
 import { KACHEL } from '../grafik/texturen.js';
 import { maleBoden, erzeugeWeltTexturen, OBST_PLAETZE } from '../grafik/welt-grafik.js';
-import { heldTexturen, figurTexturen, figurMasse } from '../grafik/figur-texturen.js';
+import { heldTexturen, figurTexturen, figurMasse, setzeFueurio } from '../grafik/figur-texturen.js';
 import { sprich, verstummen } from '../systeme/stimme.js';
-import { spiele } from '../systeme/ton.js';
+import { spiele, glocke } from '../systeme/ton.js';
 import { spieleMusik, ducken } from '../systeme/musik.js';
 import { sichere } from '../systeme/speichern.js';
 import { GEGENSTAENDE, WEGWEISER } from '../texte/de.js';
@@ -22,7 +22,9 @@ const REDE_WUENSCHE = new Set(['mut', 'reden']);  // werden durch Reden erfüllt
 // Bild in der Wunsch-Blase, wenn es nicht gleich heisst wie der Wunsch
 const SELBER_SUCHEN_HILFE = 20000; // ms: so lange darf man selber suchen, dann hilft der Pfeil doch
 const TUER_RAND = 8; // Punkte: so weit neben einer Tür zählt man schon als «drin»
-const WUNSCH_BILD = { mut: 'herz', reden: 'ausruf', huehner: 'huhn0', suchen: 'lupe', begleiten: 'fahne' };
+const WUNSCH_BILD = { mut: 'herz', reden: 'ausruf', huehner: 'huhn0', suchen: 'lupe', begleiten: 'fahne', melodie: 'noten', spuren: 'pfote' };
+const SCHNELL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('schnell');
+const GLOCKEN_FARBE = [0xf28a4c, 0xfff0a0, 0x79a6e0, 0x74c26c]; // rot, gelb, blau, grün
 // Tiere zum Einfangen (Wunsch 'huehner', tier: …): welcher Ton, und ob sie im Dunkeln leuchten
 const TIERE = { huhn: { ton: 'gack' }, schaf: { ton: 'maeh' }, zicklein: { ton: 'maeh' }, kaefer: { ton: 'stern', leuchtet: 22 } };
 const BEGLEIT_ABSTAND = 20; // Punkte: so weit hinter dem Grossen Zwerg läuft, wer mitkommt
@@ -69,10 +71,13 @@ export class Welt extends Phaser.Scene {
     this.suche = null; // laufendes Versteckis
     this.begleiter = null; // wer gerade hinter dem Grossen Zwerg herläuft
     this.spur = [];
+    this.melodie = null; // laufendes Glockenspiel: { figur, folge, pos, falsch, spielt, seit }
+    this.spurensuche = null; // laufende Spurensuche: { figur, bilder, ziel, seit }
   }
 
   create() {
     heldTexturen(this, this.stand.kleid || 'standard');
+    setzeFueurio(this.stand.fueurio);
     erzeugeWeltTexturen(this);
     this.dinge = [];
     this.figuren = [];
@@ -327,6 +332,7 @@ export class Welt extends Phaser.Scene {
     if (eintrag.objekt === 'anschlagbrett') this.dinge.push({ typ: 'missionen', bild, feld: { x, y, b, h } });
     if (eintrag.objekt === 'kleiderkiste') this.dinge.push({ typ: 'kleider', bild, feld: { x, y, b, h } });
     if (eintrag.objekt === 'reisekarte') this.dinge.push({ typ: 'reisekarte', bild, feld: { x, y, b, h } });
+    if (eintrag.klang !== undefined) this.dinge.push({ typ: 'glocke', klang: eintrag.klang, bild, feld: { x, y, b, h } });
     if (eintrag.objekt?.startsWith('zuhause')) this.zuhauseBild = bild;
     if (eintrag.gibt) {
       const ding = { typ: 'quelle', gibt: eintrag.gibt, objekt: eintrag.objekt, bild, feld: { x, y, b, h } };
@@ -414,7 +420,9 @@ export class Welt extends Phaser.Scene {
       this.figuren.push(ding);
     }
     this.dinge.push(ding);
-    if (daten.versteckt) this.verstecke(ding, true);
+    // gefundenVon: erst sichtbar, wenn diese Figur (z. B. nach der Spurensuche) zufrieden ist
+    const gefunden = daten.gefundenVon && this.stand.erfuellt.includes(`${this.kartenName}:${daten.gefundenVon}`);
+    if (daten.versteckt && !gefunden) this.verstecke(ding, true);
     this.aktualisiereWunsch(ding);
   }
 
@@ -1133,6 +1141,7 @@ export class Welt extends Phaser.Scene {
     this.getragen.setPosition(this.held.x, this.held.y - 50 + (this.laufend ? Math.round(Math.abs(Math.sin(this.laufPhase * Math.PI * 2))) * -1 : 0));
 
     this.folgeBegleiter(zeit, dt);
+    this.pruefeSpuren();
     this.pruefeAusgang();
     this.pruefeAusloeser();
     this.aktualisierePfeil(zeit);
@@ -1319,6 +1328,7 @@ export class Welt extends Phaser.Scene {
     else if (ding.typ === 'missionen') this.oeffneMissionen();
     else if (ding.typ === 'kleider') this.wechsleKleid(ding);
     else if (ding.typ === 'reisekarte') this.oeffneReisekarte();
+    else if (ding.typ === 'glocke') this.laeuteGlocke(ding);
     else this.redeMit(ding);
   }
 
@@ -1392,6 +1402,8 @@ export class Welt extends Phaser.Scene {
     if (REDE_WUENSCHE.has(d.wunsch)) return this.erfuelle(figur, true);
     if (d.wunsch === 'suchen') return this.starteVersteckis(figur);
     if (d.wunsch === 'begleiten') return this.starteBegleiten(figur, d);
+    if (d.wunsch === 'melodie') return this.starteMelodie(figur, d);
+    if (d.wunsch === 'spuren') return this.starteSpuren(figur, d);
     if (this.traegt && d.falsch && this.traegt !== d.wunsch) {
       // Falsche Farbe gebracht: jetzt hilft der Pfeil
       figur.falschGebracht = true;
@@ -1478,6 +1490,177 @@ export class Welt extends Phaser.Scene {
     await this.erfuelle(f, true);
   }
 
+  // -------------------------------------------------------------------------
+  // GLOCKENSPIEL: Die Figur spielt eine Melodie auf farbigen Glocken vor, der Grosse Zwerg spielt sie nach.
+  // Falsch ist nicht schlimm: Dann hört man das Lied nochmals, und der Pfeil zeigt die nächste Glocke.
+  // -------------------------------------------------------------------------
+  warte(ms) { return new Promise((r) => this.time.delayedCall(ms, r)); }
+
+  glockeKlingt(g, lang = false) {
+    glocke(g.klang);
+    this.tweens.add({ targets: g.bild, scaleX: 1.08, scaleY: 0.94, duration: 90, yoyo: true, repeat: lang ? 2 : 0, onComplete: () => g.bild.setScale(1) });
+    const farbe = GLOCKEN_FARBE[g.klang];
+    const schein = this.add.circle(g.bild.x, g.bild.y - 15, 13, farbe, 0.55).setDepth(g.bild.depth + 1).setBlendMode(Phaser.BlendModes.ADD);
+    this.tweens.add({ targets: schein, scale: lang ? 2.2 : 1.6, alpha: 0, duration: lang ? 650 : 450, onComplete: () => schein.destroy() });
+    const n = this.add.image(g.bild.x + 4, g.bild.y - g.bild.height, 'noten').setScale(0.55).setDepth(99950).setTint(farbe);
+    this.tweens.add({ targets: n, y: n.y - 18, x: n.x + Phaser.Math.Between(-8, 8), alpha: 0, duration: 1000, onComplete: () => n.destroy() });
+  }
+
+  async starteMelodie(figur, d) {
+    if (this.melodie?.spielt) return;
+    this.zwischenszene = true;
+    this.pfad = [];
+    this.pfadZiel = null;
+    this.held.setVelocity(0, 0);
+    const text = (!figur.gesprochen && d.neckt ? `${d.neckt} ` : '') + (this.melodie?.figur === figur ? (d.nochmal || 'Hör gut zu!') : d.sagt);
+    figur.gesprochen = true;
+    const vorher = this.melodie?.figur === figur && this.melodie.falsch;
+    this.melodie = { figur, folge: d.melodie, pos: 0, falsch: vorher, spielt: true, seit: this.time.now };
+    this.letzterWunsch = figur;
+    figur.wunschSeit = this.time.now;
+    await this.sage(figur, text);
+    if (!this.lebt) return;
+    await this.spieleVor();
+    if (this.lebt) this.zwischenszene = false;
+  }
+
+  async spieleVor() {
+    const m = this.melodie;
+    if (!m) return;
+    m.spielt = true;
+    await this.warte(350);
+    for (const nr of m.folge) {
+      if (!this.lebt) return;
+      const g = this.dinge.find((x) => x.typ === 'glocke' && x.klang === nr);
+      if (g) this.glockeKlingt(g, true);
+      m.figur.jubelnBis = this.time.now + 300;
+      await this.warte(SCHNELL ? 300 : 800);
+    }
+    m.spielt = false;
+    m.pos = 0;
+    m.seit = this.time.now;
+  }
+
+  async laeuteGlocke(g) {
+    const m = this.melodie;
+    if (m?.spielt) return;
+    this.glockeKlingt(g);
+    if (!m || this.zwischenszene) return;
+    if (g.klang === m.folge[m.pos]) {
+      m.pos += 1;
+      m.seit = this.time.now;
+      this.konfetti(g.bild.x, g.bild.y - 20, 8);
+      if (m.pos < m.folge.length) return;
+      // Ganzes Lied richtig gespielt!
+      this.melodie = null;
+      this.zwischenszene = true;
+      await this.warte(450);
+      if (!this.lebt) return;
+      spiele('sieg');
+      this.zwischenszene = false;
+      return this.erfuelle(m.figur, true);
+    }
+    // Falsche Glocke: nochmals vorspielen, jetzt hilft der Pfeil
+    m.falsch = true;
+    m.pos = 0;
+    this.zwischenszene = true;
+    this.pfad = [];
+    this.pfadZiel = null;
+    this.time.delayedCall(250, () => spiele('bong'));
+    const d = this.wunschVon(m.figur);
+    await this.sage(m.figur, d.nochmal || 'Fast! Hör nochmal gut zu.');
+    if (!this.lebt || this.melodie !== m) return;
+    await this.spieleVor();
+    if (this.lebt) this.zwischenszene = false;
+  }
+
+  // Die nächste richtige Glocke (für den Pfeil und den automatischen Test)
+  naechsteGlocke() {
+    const m = this.melodie;
+    if (!m || m.spielt) return null;
+    return this.dinge.find((x) => x.typ === 'glocke' && x.klang === m.folge[m.pos]) || null;
+  }
+
+  // -------------------------------------------------------------------------
+  // SPUREN FOLGEN: Pfotenabdrücke führen zu jemandem, der sich verlaufen hat (findet: Buchstabe der Figur).
+  // Am Ende der Spur taucht die Figur auf; danach bringt man sie meistens nach Hause (begleiten).
+  // -------------------------------------------------------------------------
+  async starteSpuren(figur, d) {
+    if (this.spurensuche) return this.sage(figur, d.unterwegs || 'Folge den Spuren!');
+    this.zwischenszene = true;
+    this.pfad = [];
+    this.pfadZiel = null;
+    this.held.setVelocity(0, 0);
+    this.letzterWunsch = figur;
+    figur.wunschSeit = this.time.now;
+    await this.sage(figur, (!figur.gesprochen && d.neckt ? `${d.neckt} ` : '') + d.sagt);
+    figur.gesprochen = true;
+    if (!this.lebt) return;
+    const ziel = this.figuren.find((f) => f.buchstabe === d.findet);
+    const bilder = [];
+    d.spur.forEach(([x, y], i) => {
+      const [nx, ny] = d.spur[i + 1] || [x + (x - d.spur[i - 1][0]), y + (y - d.spur[i - 1][1])];
+      const winkel = Math.atan2(ny - y, nx - x);
+      // zwei Pfoten pro Feld, leicht versetzt wie beim Laufen
+      for (const seite of [-1, 1]) {
+        const ox = Math.cos(winkel + Math.PI / 2) * 2.5 * seite + Math.cos(winkel) * (seite > 0 ? 3 : -3);
+        const oy = Math.sin(winkel + Math.PI / 2) * 2.5 * seite + Math.sin(winkel) * (seite > 0 ? 3 : -3);
+        const b = this.add.image(x * KACHEL + 8 + ox, y * KACHEL + 9 + oy, 'spur').setDepth(-30).setAlpha(0).setScale(1.25).setRotation(winkel + Math.PI / 2);
+        this.tweens.add({ targets: b, alpha: 1, delay: i * 110 + (seite > 0 ? 55 : 0), duration: 250 });
+        bilder.push(b);
+      }
+    });
+    spiele('stern');
+    // Ab und zu läuft eine Welle die Spur entlang: so sieht man, wohin sie führt
+    const welle = this.time.addEvent({
+      delay: 2600, loop: true, callback: () => bilder.forEach((b, i) => this.tweens.add({ targets: b, scale: 1.9, duration: 140, yoyo: true, delay: i * 45 })),
+    });
+    this.spurensuche = { figur, bilder, welle, ziel, seit: this.time.now };
+    this.zwischenszene = false;
+  }
+
+  pruefeSpuren() {
+    const s = this.spurensuche;
+    if (!s || this.zwischenszene || !s.ziel) return;
+    if (Phaser.Math.Distance.Between(this.held.x, this.held.y, s.ziel.bild.x, s.ziel.bild.y) < 26) this.spurenFertig();
+  }
+
+  async spurenFertig() {
+    const s = this.spurensuche;
+    this.spurensuche = null;
+    this.zwischenszene = true;
+    this.pfad = [];
+    this.pfadZiel = null;
+    this.held.setVelocity(0, 0);
+    this.tempo = { x: 0, y: 0 };
+    s.welle.remove();
+    s.bilder.forEach((b) => this.tweens.add({ targets: b, alpha: 0, duration: 600, onComplete: () => b.destroy() }));
+    const d = this.wunschVon(s.figur);
+    // Versteck wackelt, Blätter fliegen, dann springt er heraus
+    if (d.versteck) {
+      const [vx, vy] = d.versteck;
+      const vb = (this.objekte[`${vx},${vy}`] || []).filter((b) => b.texture?.key?.startsWith('obj_')).at(-1);
+      if (vb) this.tweens.add({ targets: vb, angle: { from: -6, to: 6 }, duration: 70, yoyo: true, repeat: 3, onComplete: () => vb.setAngle(0) });
+      this.konfetti(vx * KACHEL + 8, vy * KACHEL + 4, 24);
+    }
+    spiele('wuff');
+    await this.warte(450);
+    if (!this.lebt) return;
+    // Steht der Grosse Zwerg genau dort, wo er auftaucht, einen Schritt zur Seite
+    const f = s.ziel, hf = this.heldFeld();
+    if (hf.x >= f.feld.x && hf.x < f.feld.x + f.feld.b && hf.y >= f.feld.y && hf.y < f.feld.y + f.feld.h) {
+      const frei = this.freiesNachbarfeld(hf.x, hf.y);
+      if (frei) this.held.setPosition(frei.x * KACHEL + 8, (frei.y + 1) * KACHEL - 4);
+    }
+    this.verstecke(f, false);
+    this.erscheine(f);
+    f.jubelnBis = this.time.now + 1500;
+    this.zwischenszene = false;
+    if (f.daten.gefunden) await this.sage(f, f.daten.gefunden);
+    if (!this.lebt) return;
+    await this.erfuelle(s.figur, true);
+  }
+
   // Ein Teil einer Bauaufgabe abliefern (z.B. 1 von 3 Steinen)
   async liefereTeil(figur) {
     const d = figur.daten;
@@ -1551,6 +1734,12 @@ export class Welt extends Phaser.Scene {
       this.cameras.main.pan(this.zuhauseBild.x, this.zuhauseBild.y - 20, 900, 'Sine.easeInOut');
       await new Promise((r) => setTimeout(r, 1000));
       this.konfetti(this.zuhauseBild.x, this.zuhauseBild.y - 30, 60);
+    } else if (m.belohnung.fueurio && this.figuren.find((f) => f.buchstabe === 'd')) {
+      const f = this.figuren.find((x) => x.buchstabe === 'd');
+      this.cameras.main.pan(f.bild.x, f.bild.y - 30, 900, 'Sine.easeInOut');
+      await new Promise((r) => setTimeout(r, 1000));
+      this.konfetti(f.bild.x, f.bild.y - 40, 60);
+      f.jubelnBis = this.time.now + 2500;
     } else if (hofFeld) {
       const hx = hofFeld[0] * KACHEL + 8, hy = hofFeld[1] * KACHEL;
       this.cameras.main.pan(hx, hy, 900, 'Sine.easeInOut');
@@ -1698,6 +1887,7 @@ export class Welt extends Phaser.Scene {
       this.letzterWunsch = figur;
       figur.wunschSeit = this.time.now; // «selber suchen» zählt bei jeder neuen Bitte wieder von vorn
       const naechster = this.wunschVon(figur);
+      if (naechster.wunsch === 'melodie') return this.starteMelodie(figur, naechster); // gleich das nächste Lied vorspielen
       if (naechster.sagt) await this.sage(figur, naechster.sagt);
       return;
     }
@@ -1983,6 +2173,21 @@ export class Welt extends Phaser.Scene {
       const huhn = naechste(this.huehner.filter((h) => h.frei && h.besitzer === this.letzterWunsch).map((h) => ({ h, bild: h.s })));
       if (huhn) return this.huhnZiel(huhn.h);
     }
+    if (lw === 'melodie' && !this.istErfuellt(this.letzterWunsch.id)) {
+      const m = this.melodie;
+      if (!m || m.figur !== this.letzterWunsch) return ziel(this.letzterWunsch); // nochmals vorspielen lassen
+      // Zuerst selber zuhören und spielen; der Pfeil hilft nach einem Fehler oder nach 20 Sekunden
+      if (m.spielt || (!m.falsch && this.time.now - m.seit < SELBER_SUCHEN_HILFE)) return null;
+      const g = this.naechsteGlocke();
+      return g ? ziel(g) : null;
+    }
+    if (lw === 'spuren' && !this.istErfuellt(this.letzterWunsch.id)) {
+      const s = this.spurensuche;
+      if (!s) return ziel(this.letzterWunsch);
+      // Den Spuren folgt man selber; erst nach 20 Sekunden zeigt der Pfeil, wo sie enden
+      if (this.time.now - s.seit < SELBER_SUCHEN_HILFE) return null;
+      return { x: s.ziel.bild.x, y: s.ziel.bild.y, hoch: 14, feld: { x: s.ziel.feld.x, y: s.ziel.feld.y } };
+    }
     if (lw === 'suchen' && this.suche) {
       // zeigt nur zum nächsten noch nicht angeschauten Versteck – suchen muss man selber
       const ort = naechste(this.suche.orte.filter((o) => !o.geprueft));
@@ -2044,6 +2249,15 @@ export class Welt extends Phaser.Scene {
 
   // Für den automatischen Test: wie der Pfeil, aber er kennt auch die Lösung (richtige Farbe, richtiges Versteck)
   loesungsZiel() {
+    if (this.melodie && !this.zwischenszene) {
+      const g = this.naechsteGlocke();
+      if (g) return { x: g.bild.x, y: g.bild.y, hoch: 16, ding: g };
+      if (this.melodie.spielt) return null;
+    }
+    if (this.spurensuche && !this.zwischenszene) {
+      const z = this.spurensuche.ziel;
+      return { x: z.bild.x, y: z.bild.y, hoch: 14, feld: { x: z.feld.x, y: z.feld.y } };
+    }
     if (this.suche && !this.zwischenszene) return { x: this.suche.richtig.bild.x, y: this.suche.richtig.bild.y, hoch: 16, ding: this.suche.richtig };
     const lw = this.letzterWunsch && !this.istErfuellt(this.letzterWunsch.id) && this.wunschVon(this.letzterWunsch);
     if (lw?.selberSuchen && this.traegt !== lw.wunsch) {

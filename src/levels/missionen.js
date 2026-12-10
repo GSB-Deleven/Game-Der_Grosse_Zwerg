@@ -12,6 +12,7 @@
 //      karte:  auf welcher Karte die Mission spielt   – oder –   szene + daten (z.B. der Flug)
 //      bild:   ein Bild für die Karte am Missionsbrett (Gegenstand oder obj_…)
 //      belohnung: { haus: 2 } (Ausbaustufe, siehe HAUS) · { hof: 'garten' } (siehe HOF) · { kleid: 'name' } (siehe KLEIDER)
+//                 · { fueurio: 'halstuch' } (Zubehör für Füürio, siehe FUEURIO)
 export const MISSIONEN = [
   {
     id: 'damm',
@@ -78,6 +79,22 @@ export const MISSIONEN = [
     karte: 'winterdorf',
     belohnung: { haus: 3 },
   },
+  {
+    id: 'glocken',
+    titel: 'Das Glockenspiel',
+    text: 'Meister Bimbam soll heute Abend für die Königin spielen. Aber er hat das Lied vergessen! Hilf ihm, es nachzuspielen.',
+    bild: 'noten',
+    karte: 'glockenwiese',
+    belohnung: { fueurio: 'halstuch' },
+  },
+  {
+    id: 'wuschel',
+    titel: 'Wo ist Wuschel?',
+    text: 'Der kleine Hund Wuschel ist im Herbstwald verschwunden! Folgt seinen Pfotenspuren und bringt ihn heim.',
+    bild: 'pfote',
+    karte: 'herbstwald',
+    belohnung: { fueurio: 'sattel' },
+  },
 ];
 
 // Ist eine Mission schon frei? (höchstens eine frühere Mission noch offen)
@@ -108,8 +125,15 @@ export const KLEIDER = {
   fest: { name: 'das Festgewand der Königin', farben: { tunika: 'lila', helm: 'kupfer', rand: 'gold', gurt: 'gold' }, sagt: 'Ein Festgewand von der Königin! Jetzt siehst du aus wie ein Prinz!' },
 };
 
+// Zubehör für Füürio (wird in src/grafik/drache.js gemalt). Die Namen nie ändern (Spielstände).
+export const FUEURIO = {
+  halstuch: { name: 'ein Halstuch für Füürio', bild: 'halstuch', sagt: 'Ein rotes Halstuch mit Tupfen! Jetzt bin ich der schönste Drache im ganzen Reich!' },
+  sattel: { name: 'ein Sattel für Füürio', bild: 'sattel', sagt: 'Ein echter Drachensattel! Jetzt sitzt du beim Fliegen ganz weich und sicher.' },
+};
+
 // Text und Bild für die Belohnung einer Mission
 export function belohnungVon(m) {
+  if (m.belohnung.fueurio) { const f = FUEURIO[m.belohnung.fueurio]; return { text: `Belohnung: ${f.name}!`, bild: f.bild, sagt: f.sagt }; }
   if (m.belohnung.haus !== undefined) return { text: `Belohnung: ${HAUS[m.belohnung.haus].name}!`, bild: `obj_zuhause${m.belohnung.haus}`, sagt: HAUS[m.belohnung.haus].sagt };
   if (m.belohnung.hof) { const h = HOF[m.belohnung.hof]; return { text: `Belohnung: ${h.name}!`, bild: h.bild, sagt: h.sagt }; }
   const k = KLEIDER[m.belohnung.kleid];

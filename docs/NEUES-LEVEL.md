@@ -61,6 +61,8 @@ Alle Zeilen müssen **gleich lang** sein.
 | `E` / `A` | Esse / Amboss | `K` / `$` | Fass / Kiste |
 | `%` / `&` | Holzstapel / Heuballen | `?` | Wegweiser (anklickbar, jedes Mal ein lustiges Ziel – Texte in `src/texte/de.js` unter `WEGWEISER`) |
 | `P` | Pilze (Deko) | `}` | Kristall (leuchtet) |
+| `б` `в` `г` `д` | Glocke rot / gelb / blau / grün (Glockenspiel) | `н` | Notenständer |
+| `х` | Herbstbaum | `л` | Laubhaufen |
 | `0` | Auslöse-Feld für ein Ereignis | `a`–`z` | Figur (siehe unten) |
 | `1`–`9` | Tür / Ausgang | | |
 
@@ -93,15 +95,17 @@ Weitere Möglichkeiten:
 | `wunsch: 'huehner'`, `anzahl: 3`, `ausreisser: [[x, y], …]` | **Hühner einfangen:** Hühner laufen an diesen Stellen herum. Beim ersten Hinlaufen flattern sie davon, beim zweiten Mal hüpfen sie zurück zur Figur (`weiter: 'Noch {rest}!'`) |
 | `tier: 'schaf'` / `'zicklein'` / `'kaefer'` (zusätzlich zu `huehner`), `bild: 'zicklein0'` | **Andere Tiere einfangen:** gleich wie Hühner, aber Schafe, Zicklein (Gipfel) oder Glühwürmchen (`kaefer`, leuchten im Dunkeln, dunkler Wald). Ton und Licht stehen in `TIERE` oben in `Welt.js` |
 | `wunsch: 'begleiten'`, `ziel: [x, y]` | **Begleiten:** Nach dem Reden läuft die Figur hinter dem Grossen Zwerg her. Der Pfeil zeigt mit Fähnchen zum Ziel; dort bleibt sie stehen (auch nach dem Neuladen). Texte: `sagt`, `unterwegs` (wenn man sie unterwegs antippt), `danke`. Beispiele: Mira im dunklen Wald, die Kinder auf dem Marktplatz |
+| `wunsch: 'melodie'`, `melodie: [0, 2, 1]` | **Glockenspiel:** Die Figur spielt ein Lied auf den Glocken der Karte vor (`б` rot = 0, `в` gelb = 1, `г` blau = 2, `д` grün = 3), der Grosse Zwerg spielt es nach (Glocken antippen). Falsch ist nicht schlimm: Die Figur sagt `nochmal` und spielt nochmals vor, dann zeigt der Pfeil die nächste Glocke (sonst erst nach 20 s). Mehrere Lieder nacheinander mit `wuensche`. Beispiel: Meister Bimbam auf der Glockenwiese |
+| `wunsch: 'spuren'`, `spur: [[x, y], …]`, `findet: 'w'`, `versteck: [x, y]` | **Spuren folgen:** Nach dem Reden erscheinen Pfotenspuren auf diesen Feldern (der Reihe nach, vom Anfang bis zum Ende). Am Ende taucht die Figur `findet` auf (sie hat `versteckt: true` und `gefundenVon: 'Buchstabe des Suchenden'`), das Versteck daneben wackelt. Den Spuren folgt man selber; der Pfeil hilft erst nach 20 s. Texte: `sagt`, `unterwegs`, `danke`; beim Gefundenen `gefunden`. Danach meistens `begleiten` nach Hause. Beispiel: Ronja und Hund Wuschel im Herbstwald |
 | `wunsch: 'suchen'`, `verstecke: [[x, y], …]` | **Versteckis:** Die Figur versteckt sich hinter einem dieser Dinge (Busch, Fass, Tanne …). Das richtige raschelt und kichert. Texte: `zaehlen`, `leer: [...]`, `gefunden` |
 | `selberSuchen: true`, `falsch: '…'` (in einem Wunsch) | **Selber suchen** (z. B. Farben): Der Pfeil zeigt die richtige Quelle erst, wenn man einmal das Falsche gebracht hat. `falsch` wird dann gesagt |
 | `geschenk: 'fackel'` | Gibt nach dem Helfen etwas mit |
-| `versteckt: true` | Erst unsichtbar, erscheint durch ein Ereignis (`zeige`) |
+| `versteckt: true` | Erst unsichtbar, erscheint durch ein Ereignis (`zeige`) oder, mit `gefundenVon: 'r'`, sobald Figur `r` zufrieden ist (Spuren folgen) |
 | `bisKapitel: 5` | Ab dem nächsten Kapitel ist die Figur nicht mehr da (z. B. Füürio in der Höhle, wenn man in der Ehrengarde über die Reisekarte zurückkommt) |
 | `licht: 70`, `lichtNachErfuellt: true` | Leuchtet (in dunklen Karten), optional erst nach dem Helfen |
 | `sprecher: 'held'` | Der Grosse Zwerg spricht die Texte selbst |
 | `aussehen: 'drache'`, `zustand: 'froh'` | Füürio (belegt 3 × 2 Felder) |
-| `aussehen: 'pony'` | Das Pony |
+| `aussehen: 'pony'` / `'hund'` | Das Pony / Hund Wuschel |
 
 Das **Aussehen** steht in `src/grafik/figuren-liste.js`, z. B.
 ```js
@@ -208,7 +212,9 @@ Nach dem Abspann wählt man Missionen am Missionsbrett. So kommt eine neue dazu:
 2. In `src/levels/index.js` bei `KARTEN` und bei `KAPITEL[6].karten` eintragen.
 3. In `src/levels/missionen.js` unter `MISSIONEN` **hinten** anhängen (Reihenfolge = Freischalt-Reihenfolge, IDs nie ändern):
    `titel`, `text` (wird vorgelesen), `bild`, `karte`, und eine Belohnung: `{ haus: 3 }` (Ausbaustufe, siehe `HAUS`),
-   `{ hof: 'garten' }` (Ding auf dem Hof, siehe `HOF`) oder `{ kleid: 'name' }` (siehe `KLEIDER`).
+   `{ hof: 'garten' }` (Ding auf dem Hof, siehe `HOF`), `{ kleid: 'name' }` (siehe `KLEIDER`) oder
+   `{ fueurio: 'halstuch' }` (Zubehör für Füürio, siehe `FUEURIO`; gemalt in `src/grafik/drache.js` bei `zubehoer`,
+   sitzend und im Flug).
    Freischalten passiert von selbst: Eine Mission ist offen, wenn höchstens eine frühere noch nicht geschafft ist.
    Eine Flug-Mission geht mit `szene: 'Flug', daten: { mission: 'id' }` (siehe `POST` in `src/scenes/Flug.js`).
 4. Neue Kleider: in `KLEIDER` Farben aus `RAMPEN` angeben (z. B. `{ tunika: 'gruen', helm: 'gold' }`).

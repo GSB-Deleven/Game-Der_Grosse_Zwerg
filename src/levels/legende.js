@@ -137,4 +137,15 @@ export const LEGENDE = {
   'з': { boden: 'schnee', fest: true, objekt: 'steinmann2' },
   'и': { boden: 'schnee', fest: true, objekt: 'steinmann3' },
   'Ϙ': { boden: 'schnee', fest: true, objekt: 'schneehaufen' },           // Schneewehe vor der Drachenhöhle
+
+  // Mission «Das Glockenspiel»: Glocken mit Ton (klang = Nummer der Glocke, siehe GLOCKEN in src/systeme/ton.js)
+  'б': { fest: true, objekt: 'glocke_rot', klang: 0 },
+  'в': { fest: true, objekt: 'glocke_gelb', klang: 1 },
+  'г': { fest: true, objekt: 'glocke_blau', klang: 2 },
+  'д': { fest: true, objekt: 'glocke_gruen', klang: 3 },
+  'н': { fest: true, objekt: 'notenpult' },
+
+  // Mission «Wo ist Wuschel?»: Herbstwald
+  'л': { boden: 'gras', fest: true, objekt: 'laubhaufen' },
+  'х': { boden: 'gras', fest: true, objekt: 'herbstbaum' },
 };

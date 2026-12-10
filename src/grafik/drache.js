@@ -13,7 +13,7 @@ export const DRACHE_B = 64;
 export const DRACHE_H = 60;
 
 // Drache von vorne (sitzend). zustand: 'ernst' | 'froh'
-function dracheVorne(e, { zustand = 'ernst', atmen = 0, blick = 0, mund = false, augen = 'offen', jubeln = false }) {
+function dracheVorne(e, { zustand = 'ernst', atmen = 0, blick = 0, mund = false, augen = 'offen', jubeln = false, zubehoer = [] }) {
   const froh = zustand === 'froh';
   const K = froh ? ROT_HELL : ROT, B = froh ? BAUCH_HELL : BAUCH;
   const oy = -atmen;
@@ -96,11 +96,29 @@ function dracheVorne(e, { zustand = 'ernst', atmen = 0, blick = 0, mund = false,
     for (let x = 28; x <= 36; x++) g.setze(x, 27 + oy, UMRISS);
   }
   g.aufmalen(e);
+  // Zubehör aus den Missionen der Ehrengarde
+  if (zubehoer.includes('sattel')) {
+    // Bauchgurt vom Sattel mit goldener Schnalle (der Sattel selbst sitzt auf dem Rücken)
+    teil(e, (t) => { for (let x = 23; x <= 40; x++) for (let y = 46; y <= 48; y++) if (e.voll(x, y + oy)) t.setze(x, y + oy, y === 46 ? RAMPEN.leder[2] : RAMPEN.leder[1]); });
+    teil(e, (t) => rechteck(t, cx - 2, 45 + oy, 5, 5, RAMPEN.gold, { rund: 1 }));
+  }
+  if (zubehoer.includes('halstuch')) {
+    // rotes Halstuch mit weissen Tupfen, unter der Schnauze geknotet
+    teil(e, (t) => {
+      rechteck(t, 22, 30 + oy, 21, 4, HALSTUCH, { rund: 1 });
+      vieleck(t, [[26, 33 + oy], [39, 33 + oy], [32, 41 + oy]], HALSTUCH);
+    });
+    const p = new Ebene(e.b, e.h);
+    for (const [x, y] of [[25, 31], [30, 32], [35, 31], [40, 32], [29, 35], [34, 35], [32, 38]]) p.setze(x, y + oy, '#fff4e8');
+    p.aufmalen(e);
+  }
 }
 
-export function baueDrache(zustand = 'ernst') {
+const HALSTUCH = ['#7a1a2a', '#c8304a', '#f06a80'];
+
+export function baueDrache(zustand = 'ernst', zubehoer = []) {
   const bilder = {};
-  const mach = (name, opt) => { const e = new Ebene(DRACHE_B, DRACHE_H); dracheVorne(e, { zustand, ...opt }); bilder[name] = e; };
+  const mach = (name, opt) => { const e = new Ebene(DRACHE_B, DRACHE_H); dracheVorne(e, { zustand, zubehoer, ...opt }); bilder[name] = e; };
   mach('steh0', {});
   mach('steh1', { atmen: 1 });
   mach('blinzeln', { augen: 'zu' });
@@ -126,7 +144,7 @@ export function baueAugen() {
 // Fliegender Drache von der Seite (schaut nach rechts). fluegel: 0 oben, 1 mitte, 2 unten
 export const FLUG_B = 100;
 export const FLUG_H = 70;
-export function baueFlugDrache(fluegel = 1) {
+export function baueFlugDrache(fluegel = 1, zubehoer = []) {
   const e = new Ebene(FLUG_B, FLUG_H);
   const K = ROT_HELL, B = BAUCH_HELL;
   const hinterFluegel = [
@@ -178,6 +196,17 @@ export function baueFlugDrache(fluegel = 1) {
       for (let i = 0; i <= n; i++) t.setze(a[0] + ((ziel[0] - a[0]) * i) / n, a[1] + ((ziel[1] - a[1]) * i) / n, K[0]);
     }
   });
+  if (zubehoer.includes('sattel')) {
+    // Ledersattel mit goldenem Rand und Steigbügel
+    teil(e, (t) => { rechteck(t, 36, 27, 18, 5, RAMPEN.leder, { rund: 2 }); rechteck(t, 34, 25, 4, 4, RAMPEN.leder, { rund: 1 }); });
+    teil(e, (t) => { for (let x = 37; x < 53; x++) t.setze(x, 31, RAMPEN.gold[1]); rechteck(t, 44, 32, 1, 9, RAMPEN.leder); rechteck(t, 42, 41, 5, 2, RAMPEN.gold); }, { umriss: false });
+  }
+  if (zubehoer.includes('halstuch')) {
+    teil(e, (t) => { vieleck(t, [[64, 26], [71, 22], [74, 28], [67, 32]], HALSTUCH); vieleck(t, [[64, 29], [58, 36], [66, 33]], HALSTUCH); });
+    const p = new Ebene(FLUG_B, FLUG_H);
+    for (const [x, y] of [[67, 26], [70, 25], [69, 29], [62, 33]]) p.setze(x, y, '#fff4e8');
+    p.aufmalen(e);
+  }
   return e;
 }
 
@@ -210,9 +239,35 @@ function ponyVorne(e, { atmen = 0, blick = 0, mund = false, augen = 'offen', jub
   g.aufmalen(e);
 }
 
+// HUND (sitzend, von vorne, 28 x 36): Schlappohren, wedelnder Schwanz
+const HUND = ['#8a5a2a', '#c88a4a', '#f0c080'];
+const HUND_OHR = ['#4a2a14', '#6e4020', '#946038'];
+const HUND_HELL = ['#c8b8a0', '#f4ece0', '#ffffff'];
+function hundVorne(e, { atmen = 0, blick = 0, mund = false, augen = 'offen', jubeln = false }) {
+  const oy = -atmen - (jubeln ? 2 : 0);
+  // Schwanz (beim Jubeln hoch)
+  teil(e, (t) => { if (jubeln) vieleck(t, [[19, 28], [25, 16], [27, 18], [21, 30]], HUND); else vieleck(t, [[19, 32], [26, 30], [26, 33], [19, 34]], HUND); });
+  teil(e, (t) => { ellipse(t, 14, 28 + oy / 2, 7, 6.5, HUND); ellipse(t, 14, 29 + oy / 2, 3.5, 4.5, HUND_HELL); });
+  teil(e, (t) => { rechteck(t, 9, 30, 3, 5, HUND, { rund: 1 }); rechteck(t, 16, 30, 3, 5, HUND, { rund: 1 }); });
+  teil(e, (t) => ellipse(t, 14, 16 + oy, 6.5, 5.8, HUND));
+  teil(e, (t) => { ellipse(t, 7.5, 18 + oy - (jubeln ? 2 : 0), 2.4, 4.5, HUND_OHR); ellipse(t, 20.5, 18 + oy - (jubeln ? 2 : 0), 2.4, 4.5, HUND_OHR); });
+  teil(e, (t) => ellipse(t, 14, 19.5 + oy, 3.6, 2.6, HUND_HELL));
+  const g = new Ebene(e.b, e.h);
+  for (const ax of [11, 16]) {
+    if (augen === 'zu' || jubeln) { g.setze(ax, 15 + oy, UMRISS); g.setze(ax + 1, 15 + oy, UMRISS); }
+    else { g.setze(ax + (blick > 0 ? 1 : 0), 15 + oy, UMRISS); g.setze(ax + (blick > 0 ? 1 : 0), 16 + oy, UMRISS); g.setze(ax + (blick > 0 ? 0 : 1), 14 + oy, '#ffffff'); }
+  }
+  for (const [x, y] of [[13, 18], [14, 18], [15, 18], [14, 19]]) g.setze(x, y + oy, UMRISS);
+  if (mund || jubeln) { g.setze(14, 21 + oy, '#e05a7a'); g.setze(14, 22 + oy, '#e05a7a'); g.setze(13, 21 + oy, '#5a1a1a'); g.setze(15, 21 + oy, '#5a1a1a'); }
+  // rotes Halsband
+  for (let x = 10; x <= 18; x++) g.setze(x, 23 + oy, '#c8403a');
+  g.setze(14, 24 + oy, '#f2c94c');
+  g.aufmalen(e);
+}
+
 export function baueTier(art) {
   const bilder = {};
-  const malen = art === 'pony' ? ponyVorne : ponyVorne;
+  const malen = art === 'hund' ? hundVorne : ponyVorne;
   const mach = (name, opt) => { const e = new Ebene(28, 36); malen(e, opt); bilder[name] = e; };
   mach('steh0', {}); mach('steh1', { atmen: 1 }); mach('blinzeln', { augen: 'zu' }); mach('reden', { mund: true });
   mach('jubeln', { jubeln: true }); mach('links', { blick: -1 }); mach('rechts', { blick: 1 });

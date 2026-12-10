@@ -7,6 +7,7 @@ import { sprich, verstummen } from '../systeme/stimme.js';
 import { sichere, ladeEinstellungen } from '../systeme/speichern.js';
 import { KAPITEL } from '../levels/index.js';
 import { schliesseMissionAb } from '../systeme/missionen.js';
+import { flugDracheTexturen, setzeFueurio } from '../grafik/figur-texturen.js';
 
 // DER FLUG: Der Grosse Zwerg reitet auf Füürio zum Schloss.
 // Hoch und runter steuern (antippen/ziehen, Pfeiltasten, Stick), Sterne sammeln. Nichts kann schiefgehen.
@@ -108,6 +109,7 @@ export class Flug extends Phaser.Scene {
     this.abschnitte = this.mission === 'post' ? POST : ABSCHNITTE;
     this.ding = this.mission === 'post' ? 'brief' : 'stern';
     this.stand = this.registry.get('stand');
+    setzeFueurio(this.stand.fueurio);
     this.sterne = 0;
     this.abschnitt = -1;
     this.zeit = 0;
@@ -130,12 +132,13 @@ export class Flug extends Phaser.Scene {
 
     // Füürio mit dem Grossen Zwerg auf dem Rücken
     this.reiter = this.add.container(240, this.ziel);
-    this.drache = this.add.image(0, 0, 'flugdrache1').setScale(2.4);
+    this.drachenBild = flugDracheTexturen(this);
+    this.drache = this.add.image(0, 0, `${this.drachenBild}1`).setScale(2.4);
     this.held = this.add.image(-10, -8, 'held_seite_jubeln').setOrigin(0.5, 46 / 48).setScale(2.1);
     this.reiter.add([this.held, this.drache]);
     this.reiter.bringToTop(this.held);
     let fl = 0;
-    this.time.addEvent({ delay: 170, loop: true, callback: () => { fl = (fl + 1) % 4; this.drache.setTexture(`flugdrache${[0, 1, 2, 1][fl]}`); } });
+    this.time.addEvent({ delay: 170, loop: true, callback: () => { fl = (fl + 1) % 4; this.drache.setTexture(`${this.drachenBild}${[0, 1, 2, 1][fl]}`); } });
 
     this.sternGruppe = [];
     this.time.addEvent({ delay: 900, loop: true, callback: () => { if (!this.beendet && this.abschnitt < this.abschnitte.length - 1) this.neuerStern(); } });

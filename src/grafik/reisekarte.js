@@ -279,6 +279,16 @@ const ORT_BILDER = {
     teil(e, (t) => haeuschen(t, 1, 11, 6, 5, SCHNEE));
     teil(e, (t) => haeuschen(t, 9, 11, 6, 4, SCHNEE));
   }),
+  // Glockenwiese: Holzgestell mit zwei Glocken
+  glockenwiese: () => mach(14, 12, (e) => {
+    teil(e, (t) => { rechteck(t, 0, 2, 2, 10, RAMPEN.holz); rechteck(t, 12, 2, 2, 10, RAMPEN.holz); rechteck(t, 0, 1, 14, 2, RAMPEN.holz); });
+    teil(e, (t) => { ellipse(t, 4.5, 6, 2.5, 2.5, RAMPEN.rot, { nurOben: 6 }); rechteck(t, 2, 6, 5, 2, RAMPEN.rot); });
+    teil(e, (t) => { ellipse(t, 9.5, 6, 2.5, 2.5, RAMPEN.blau, { nurOben: 6 }); rechteck(t, 7, 6, 5, 2, RAMPEN.blau); });
+  }),
+  // Herbstwald: zwei bunte Bäume
+  herbstwald: () => mach(16, 14, (e) => {
+    for (const [x, f] of [[4, RAMPEN.orange], [11, RAMPEN.rot]]) teil(e, (t) => { rechteck(t, x - 1, 9, 2, 5, RAMPEN.holz); ellipse(t, x, 6, 4, 5, f); });
+  }),
 };
 
 // Nebelwolke, die unbekannte Orte zudeckt

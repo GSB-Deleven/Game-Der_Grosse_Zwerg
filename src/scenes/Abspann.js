@@ -8,7 +8,7 @@ import { sprich, verstummen } from '../systeme/stimme.js';
 import { sichere } from '../systeme/speichern.js';
 import { starteKapitel } from '../systeme/kapitel.js';
 import { bergKulisse, dekoZwerg } from '../systeme/kulisse.js';
-import { figurTexturen } from '../grafik/figur-texturen.js';
+import { figurTexturen, setzeFueurio } from '../grafik/figur-texturen.js';
 
 // DER ABSPANN: Feuerwerk, alle Figuren winken, und die Namen der Macher
 export class Abspann extends Phaser.Scene {
@@ -42,6 +42,7 @@ export class Abspann extends Phaser.Scene {
 
     // Parade: alle laufen winkend vorbei
     const parade = ['koenigin', 'mama', 'tilda', 'bruno', 'nella', 'schmied', 'oma', 'haendler', 'bauer', 'bibliothekar', 'pip', 'gaertnerin', 'fischerin', 'wanderer', 'mira', 'wache'];
+    setzeFueurio(this.registry.get('stand')?.fueurio);
     const drache = this.add.image(-200, 532, `${figurTexturen(this, 'drache', 'froh')}jubeln`).setOrigin(0.5, 58 / 60).setScale(4);
     const held = this.add.image(-80, 532, 'held_seite_lauf0').setOrigin(0.5, 46 / 48).setScale(3.4);
     const gruppe = [held, drache];

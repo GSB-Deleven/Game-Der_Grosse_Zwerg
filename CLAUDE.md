@@ -121,7 +121,17 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
     Mission nicht neu. Ehrengarde: Karten-Knopf mit Bild unter dem Pause-Knopf (`Oberflaeche.baueKartenKnopf`,
     Ereignis `reisekarte`).
 
+- Selbstständiger Ausbau (10.12.2026 abends, Branch `claude/project-thread-yndbzb`):
+  - Zwei neue Spielarten in `Welt.js`: **Glockenspiel** (`wunsch: 'melodie'`, `starteMelodie`/`spieleVor`/`laeuteGlocke`,
+    Glocken `б в г д` mit `klang` in der Legende, Töne `glocke(nr)` in `ton.js`) und **Spuren folgen**
+    (`wunsch: 'spuren'`, `starteSpuren`/`pruefeSpuren`/`spurenFertig`, Gefundener mit `versteckt` + `gefundenVon`).
+    Beide ohne Pfeil zum Selbermachen, Pfeil hilft nach Fehler bzw. 20 s; `loesungsZiel()` kennt die Lösung für die Tests.
+  - Missionen 9 «Das Glockenspiel» (`glockenwiese`, Belohnung Halstuch) und 10 «Wo ist Wuschel?» (`herbstwald`,
+    Hund `aussehen: 'hund'`, Belohnung Sattel). Neue Belohnungsart `{ fueurio: 'halstuch' | 'sattel' }` (`FUEURIO` in
+    missionen.js, `stand.fueurio`, Zubehör gemalt in `drache.js`, Texturen über `setzeFueurio`/`flugDracheTexturen`).
+  - Kleinigkeiten: «Einlesen» zeigt pro Platz, welcher Stand ersetzt wird; Reisekarten-Hinweis auf Touch «Tippe auf einen Ort».
+
 ## Offene Ideen
-- Issue #20: noch mehr Missionen, Zubehör für Füürio (Sattel, Halstuch).
+- Issue #20: noch mehr Missionen (Halstuch und Sattel für Füürio sind seit 10.12.2026 drin).
 - Issue #11: echte Stimmen statt Plappern.
 - Issue-Vorlage «Neue Mission» (`.github/ISSUE_TEMPLATE/mission.yml`).

@@ -272,7 +272,7 @@ export class Spielstaende extends Phaser.Scene {
     if (this.dialog) return;
     const plaetze = await sicherungAuswaehlen();
     if (!this.sys.isActive() || this.dialog) return;
-    const c = this.dialogRahmen(620, 260);
+    const c = this.dialogRahmen(plaetze ? 700 : 620, plaetze ? 300 : 260);
     if (!plaetze) {
       c.add(this.add.text(0, -50, 'Das ist keine Sicherung vom Grossen Zwerg.', stil(28, '#ffffff', { align: 'center', wordWrap: { width: 560 } })).setOrigin(0.5));
       c.add(knopf(this, 0, 60, { text: 'OK', breite: 200, hoehe: 70 }, () => this.schliesseDialog()));
@@ -280,14 +280,21 @@ export class Spielstaende extends Phaser.Scene {
       this.zeigeFokus({ x: 480, y: 340, b: 200, h: 70 });
       return;
     }
-    const namen = plaetze.filter(Boolean).map((s) => s.name).join(', ');
-    c.add(this.add.text(0, -70, `Spielstände einsetzen?\n${namen}`, stil(28, '#ffffff', { align: 'center', wordWrap: { width: 560 } })).setOrigin(0.5));
+    // Pro Platz zeigen, was hineinkommt und was dabei ersetzt wird (leere Plätze der Datei ändern nichts)
+    const kap = (s) => (s.fertig ? 'Ehrengarde' : `Kapitel ${s.kapitel}`);
+    const zeilen = plaetze.map((s, i) => {
+      if (!s) return null;
+      const alt = ladePlatz(i);
+      return `Platz ${i + 1}: ${s.name} (${kap(s)})${alt ? `  ersetzt  ${alt.name} (${kap(alt)})` : ''}`;
+    }).filter(Boolean);
+    c.add(this.add.text(0, -118, 'Spielstände einsetzen?', stil(30, '#f2c94c')).setOrigin(0.5));
+    c.add(this.add.text(0, -40, zeilen.join('\n'), stil(22, '#ffffff', { align: 'center', wordWrap: { width: 640 }, lineSpacing: 6 })).setOrigin(0.5));
     const ja = () => { sicherungEinsetzen(plaetze); this.schliesseDialog(); this.zeigePlaetze(); };
     const nein = () => this.schliesseDialog();
-    c.add(knopf(this, -130, 60, { text: 'Einsetzen', breite: 220, hoehe: 70, farbe: 0xb0413e }, ja));
-    c.add(knopf(this, 130, 60, { text: 'Abbrechen', breite: 220, hoehe: 70 }, nein));
+    c.add(knopf(this, -130, 80, { text: 'Einsetzen', breite: 220, hoehe: 70, farbe: 0xb0413e }, ja));
+    c.add(knopf(this, 130, 80, { text: 'Abbrechen', breite: 220, hoehe: 70 }, nein));
     let wahl = 1;
-    const zeige = () => this.zeigeFokus({ x: 480 + (wahl ? 130 : -130), y: 340, b: 220, h: 70 });
+    const zeige = () => this.zeigeFokus({ x: 480 + (wahl ? 130 : -130), y: 360, b: 220, h: 70 });
     c.steuerung = {
       schritt: () => { wahl = 1 - wahl; spiele('knopf'); zeige(); },
       ok: () => { spiele('knopf'); (wahl ? nein : ja)(); },

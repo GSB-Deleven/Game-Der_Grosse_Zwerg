@@ -1,7 +1,8 @@
 // Regressions-Test: Fehler aus der Gegenprüfung vom 10.12.2026, die nie wieder kommen sollen.
 //   SPIEL_URL=http://localhost:4173/Game-Der_Grosse_Zwerg/ node tests/regression.mjs   (~1 Min.)
 // Teil 1 (ohne Browser): Spielstände mischen (Cloud) – nichts geht verloren.
-// Teil 2 (Browser): Kapitelende, Steinmann, Mission auf dem Heimweg, Reisekarte, zweites Gerät, Karten-Knopf.
+// Teil 2 (Browser): Kapitelende, Steinmann, Mission auf dem Heimweg, Reisekarte, zweites Gerät, Karten-Knopf,
+//   Glockenspiel und Spuren folgen (neue Spielarten).
 import { chromium } from 'playwright';
 
 const BASIS = process.env.SPIEL_URL || 'http://localhost:4173/Game-Der_Grosse_Zwerg/';
@@ -171,6 +172,41 @@ const welt = (page, f) => page.evaluate(f);
   pruefe(r.sichtbar && r.kx < r.b && r.ky - r.my >= 56, `Karten-Knopf hochkant: unter dem Menü-Knopf (${JSON.stringify(r)})`);
   await p.screenshot({ path: `${process.env.BILDER || 'test-bilder'}/karten-knopf-hochkant.png` }).catch(() => {});
   await p.context().close();
+}
+// 9. Glockenspiel: zuerst ohne Pfeil, nach einer falschen Glocke zeigt der Pfeil die richtige; zweites Lied folgt von selbst
+const ALTE_MISSIONEN = ['damm', 'post', 'schafe', 'nebel', 'muehle', 'troll', 'kuchen', 'winter'];
+{
+  const p = await spiel({ kapitel: 6, fertig: true, missionen: ALTE_MISSIONEN, orteBesucht: ['glockenwiese'], ereignisse: ['glockenwiese:beimBetreten'], ort: { karte: 'glockenwiese', x: 232, y: 140 } });
+  await welt(p, () => { const w = window.spiel.scene.getScene('Welt'); w.interagiere(w.figuren.find((f) => f.buchstabe === 'b')); });
+  await p.waitForFunction(() => { const m = window.spiel.scene.getScene('Welt').melodie; return m && !m.spielt; }, null, { timeout: 30000 });
+  pruefe(await welt(p, () => window.spiel.scene.getScene('Welt').pfeilZiel() === null), 'Glockenspiel: zuerst selber zuhören, kein Pfeil');
+  await welt(p, () => { const w = window.spiel.scene.getScene('Welt'); w.laeuteGlocke(w.dinge.find((d) => d.typ === 'glocke' && d.klang === 3)); });
+  await p.waitForFunction(() => { const w = window.spiel.scene.getScene('Welt'); return w.melodie?.falsch && !w.melodie.spielt && !w.zwischenszene; }, null, { timeout: 30000 });
+  pruefe(await welt(p, () => window.spiel.scene.getScene('Welt').pfeilZiel()?.ding?.klang === 0), 'Glockenspiel: nach einer falschen Glocke zeigt der Pfeil die erste richtige');
+  for (const k of [0, 1, 2]) {
+    await p.evaluate((nr) => { const w = window.spiel.scene.getScene('Welt'); w.laeuteGlocke(w.dinge.find((d) => d.typ === 'glocke' && d.klang === nr)); }, k);
+    await warte(200);
+  }
+  await p.waitForFunction(() => { const w = window.spiel.scene.getScene('Welt'); return w.stand.fortschritt['glockenwiese:b'] === 1 && w.melodie?.folge.length === 4; }, null, { timeout: 30000 });
+  pruefe(true, 'Glockenspiel: erstes Lied geschafft, das zweite (4 Töne) wird gleich vorgespielt');
+  await p.context().close();
+}
+// 10. Spuren folgen: Wuschel taucht am Ende der Spur auf und bleibt nach dem Neuladen sichtbar
+{
+  const p = await spiel({ kapitel: 6, fertig: true, missionen: [...ALTE_MISSIONEN, 'glocken'], orteBesucht: ['herbstwald'], ereignisse: ['herbstwald:beimBetreten'], ort: { karte: 'herbstwald', x: 104, y: 236 } });
+  const vorher = await welt(p, () => { const w = window.spiel.scene.getScene('Welt'); const hund = w.figuren.find((f) => f.buchstabe === 'w'); w.interagiere(w.figuren.find((f) => f.buchstabe === 'r')); return hund.versteckt; });
+  await p.waitForFunction(() => { const w = window.spiel.scene.getScene('Welt'); return w.spurensuche && !w.zwischenszene; }, null, { timeout: 30000 });
+  const r = await welt(p, () => { const w = window.spiel.scene.getScene('Welt'); return { pfeil: w.pfeilZiel(), spuren: w.spurensuche.bilder.length }; });
+  pruefe(vorher && r.pfeil === null && r.spuren > 20, `Spuren: Wuschel ist versteckt, Spuren sind da, kein Pfeil (${r.spuren} Pfoten)`);
+  await welt(p, () => { const w = window.spiel.scene.getScene('Welt'); const z = w.spurensuche.ziel; w.held.setPosition(z.bild.x, z.bild.y + 14); });
+  await p.waitForFunction(() => window.spiel.scene.getScene('Welt').stand.erfuellt.includes('herbstwald:r'), null, { timeout: 30000 });
+  const nach = await welt(p, () => { const w = window.spiel.scene.getScene('Welt'); w.sichern(); const hund = w.figuren.find((f) => f.buchstabe === 'w'); return !hund.versteckt; });
+  pruefe(nach, 'Spuren: am Ende der Spur springt Wuschel hervor');
+  await p.context().close();
+  const p2 = await spiel({ kapitel: 6, fertig: true, missionen: [...ALTE_MISSIONEN, 'glocken'], orteBesucht: ['herbstwald'], ereignisse: ['herbstwald:beimBetreten'], erfuellt: ['herbstwald:r', 'herbstwald:p', 'herbstwald:f'], ort: { karte: 'herbstwald', x: 104, y: 236 } });
+  const r2 = await welt(p2, () => { const w = window.spiel.scene.getScene('Welt'); const hund = w.figuren.find((f) => f.buchstabe === 'w'); return { sichtbar: !hund.versteckt, pfeil: w.pfeilZiel()?.ding?.buchstabe }; });
+  pruefe(r2.sichtbar && r2.pfeil === 'w', `Spuren: nach dem Neuladen ist Wuschel da und der Pfeil zeigt zu ihm (${JSON.stringify(r2)})`);
+  await p2.context().close();
 }
 pruefe(fehler.length === 0, `keine Fehler im Browser${fehler.length ? `: ${fehler.join(' | ')}` : ''}`);
 await browser.close();

@@ -19,7 +19,7 @@ export class Splash extends Phaser.Scene {
     if (bild && !this.textures.exists(bild)) {
       const drache = /^fig_drache_([a-z]+)_/.exec(bild);
       const figur = /^fig_([a-z]+)_/.exec(bild);
-      if (drache) figurTexturen(this, 'drache', drache[1]);
+      if (drache) figurTexturen(this, 'drache', drache[1], []);
       else if (figur) figurTexturen(this, figur[1]);
     }
     this.add.rectangle(480, 270, 4000, 3000, 0x0d0a14, 0.72);

@@ -21,12 +21,14 @@ import muehle from './muehle.js';
 import trollbruecke from './trollbruecke.js';
 import schlosskueche from './schlosskueche.js';
 import winterdorf from './winterdorf.js';
+import glockenwiese from './glockenwiese.js';
+import herbstwald from './herbstwald.js';
 
 // Alle Karten des Spiels. Neue Karte: Datei anlegen und hier eintragen.
 export const KARTEN = {
   dorf, bibliothek, burghof, thronsaal, see, tal, wald, berg, gipfel, hoehle, marktplatz, zuhause, damm,
   haus_kueche: hausKueche, haus_stube: hausStube, haus_hedda: hausHedda, mine,
-  weide, nebelwald, muehle, trollbruecke, schlosskueche, winterdorf,
+  weide, nebelwald, muehle, trollbruecke, schlosskueche, winterdorf, glockenwiese, herbstwald,
 };
 
 // Freiwillige Zusatz-Orte im Dorf: begehbare Häuser und die Mine
@@ -124,7 +126,7 @@ export const KAPITEL = {
   // Nach dem Happy End: Missionen der Ehrengarde (siehe src/levels/missionen.js). Hört nie auf.
   6: {
     name: 'Die Ehrengarde',
-    karten: ['zuhause', 'damm', 'weide', 'nebelwald', 'muehle', 'trollbruecke', 'schlosskueche', 'winterdorf'],
+    karten: ['zuhause', 'damm', 'weide', 'nebelwald', 'muehle', 'trollbruecke', 'schlosskueche', 'winterdorf', 'glockenwiese', 'herbstwald'],
     zusatz: ['dorf', 'bibliothek', ...DORF_ZUSATZ], // vom Zuhause aus zurück ins Dorf
     // über die Reisekarte kann man alle alten Orte besuchen (dort weiterspielen nach dem Neuladen)
     besuch: ['burghof', 'thronsaal', 'marktplatz', 'see', 'tal', 'wald', 'berg', 'gipfel', 'hoehle'],

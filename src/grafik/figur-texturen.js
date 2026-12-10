@@ -19,6 +19,18 @@ export function heldTexturen(scene, kleid = 'standard') {
   for (let i = 0; i < 3; i++) alsTextur(scene, `flugdrache${i}`, baueFlugDrache(i));
 }
 
+// Zubehör von Füürio (Halstuch, Sattel …), verdient mit Missionen. Steht im Spielstand unter «fueurio».
+let fueurioZubehoer = [];
+export function setzeFueurio(liste = []) { fueurioZubehoer = [...liste].sort(); }
+const zubehoerKuerzel = (liste) => (liste.length ? `${liste.map((z) => z[0]).join('')}_` : '');
+
+// Flug-Drache mit dem aktuellen Zubehör; gibt den Namens-Anfang zurück (+ 0, 1, 2 für die Flügel)
+export function flugDracheTexturen(scene) {
+  const vorsilbe = `flugdrache${zubehoerKuerzel(fueurioZubehoer)}`;
+  if (!scene.textures.exists(`${vorsilbe}0`)) for (let i = 0; i < 3; i++) alsTextur(scene, `${vorsilbe}${i}`, baueFlugDrache(i, fueurioZubehoer));
+  return vorsilbe;
+}
+
 // Grösse einer Figur: wo die Füsse sind und wie viele Felder sie belegt
 export function figurMasse(name) {
   if (name === 'drache') return { fussY: 58 / 60, felderB: 3, felderH: 2, schatten: 2.4 };
@@ -28,12 +40,12 @@ export function figurMasse(name) {
 
 // Bilder einer Figur anlegen; gibt den Namens-Anfang zurück, z.B. "fig_mama_" (+ steh0, reden, …)
 // zustand: nur beim Drachen ('ernst' oder 'froh')
-export function figurTexturen(scene, name, zustand) {
-  const vorsilbe = name === 'drache' ? `fig_drache_${zustand || 'ernst'}_` : name === 'troll' ? `fig_troll_${zustand || 'weh'}_` : `fig_${name}_`;
+export function figurTexturen(scene, name, zustand, zubehoer = fueurioZubehoer) {
+  const vorsilbe = name === 'drache' ? `fig_drache_${zustand || 'ernst'}_${zubehoerKuerzel(zubehoer)}` : name === 'troll' ? `fig_troll_${zustand || 'weh'}_` : `fig_${name}_`;
   if (scene.textures.exists(`${vorsilbe}steh0`)) return vorsilbe;
   let bilder;
-  if (name === 'drache') bilder = baueDrache(zustand || 'ernst');
-  else if (name === 'pony') bilder = baueTier('pony');
+  if (name === 'drache') bilder = baueDrache(zustand || 'ernst', zubehoer);
+  else if (name === 'pony' || name === 'hund') bilder = baueTier(name);
   else if (name === 'troll') bilder = baueTroll(zustand || 'weh');
   else {
     const aussehen = FIGUREN_AUSSEHEN[name];

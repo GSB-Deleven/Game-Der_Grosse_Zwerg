@@ -1,0 +1,108 @@
+// MISSION «Wo ist Wuschel?» (Kapitel 6)
+// Ronjas Hund Wuschel ist im Herbstwald davongelaufen. Nach dem Reden erscheinen Pfotenspuren (Wunsch 'spuren'),
+// die durch den Wald zum Laubhaufen führen. Dort springt Wuschel heraus (versteckt + gefundenVon: 'r')
+// und läuft dann hinter dem Grossen Zwerg her zurück zu Ronja (Wunsch 'begleiten').
+// Dazu: Pilzsammler Pilo will Beeren, Försterin Fina friert und will Tee.
+// х = Herbstbaum, л = Laubhaufen, D = Beerenbusch, ζ = Feuer mit Teekessel
+export default {
+  name: 'Der Herbstwald',
+  musik: 'wald',
+  grundBoden: 'gras',
+  leben: { falter: 4, voegel: true, wolken: true },
+  karte: [
+    'хххххххххххххххххххххххххххххххх',
+    'х..х.....,....х......лw......х.х',
+    'х.......х..........х.........,.х',
+    'х..л......,...х..........х.....х',
+    'х.....х...........,..х.........х',
+    'х.,.......х...л.............х..х',
+    'х...х.........,....х.....,.....х',
+    'х........х.........D.....х.....х',
+    'х..,..........х..........p.....х',
+    'х..ζ.л...х...........,.........х',
+    'х.........,......х........х....х',
+    'х..х...........,.......л.......х',
+    'х.......f..х..........,....х...х',
+    'х..,...................D.......х',
+    'х....r.....,....х..........d...х',
+    'х...........х.......,..........х',
+    'х..х....@......л.......х.....,.х',
+    'хххххххххххххххххххххххххххххххх',
+  ],
+  ausgaenge: {},
+  figuren: {
+    r: {
+      name: 'Ronja',
+      aussehen: 'ronja',
+      stimme: { hoehe: 1.8, tempo: 1.05 },
+      wunsch: 'spuren',
+      // Pfotenspuren Feld für Feld, vom Platz neben Ronja bis zu Wuschel (findet)
+      spur: [
+        [6, 13], [7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [8, 9], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [12, 7],
+        [13, 7], [13, 6], [13, 5], [13, 4], [13, 3], [13, 2], [14, 2], [15, 2], [16, 2], [17, 2], [18, 2], [18, 3], [19, 3],
+        [20, 3], [21, 3], [22, 3], [22, 4], [23, 4], [24, 4], [24, 3], [24, 2], [23, 2], [23, 1],
+      ],
+      findet: 'w',
+      versteck: [21, 1],
+      sagt: 'Mein Hund Wuschel ist weggelaufen! Schau, da sind seine Pfotenspuren. Folgst du ihnen?',
+      unterwegs: 'Folge den Pfotenspuren! Sie führen zu Wuschel.',
+      danke: 'Du hast Wuschel gefunden! Bringst du ihn bitte zu mir zurück?',
+      danach: 'Wuschel, du Lausbub! Nie mehr weglaufen, gell?',
+    },
+    w: {
+      name: 'Wuschel',
+      aussehen: 'hund',
+      stimme: { hoehe: 2.2, tempo: 1.2 },
+      versteckt: true,
+      gefundenVon: 'r',
+      wunsch: 'begleiten',
+      ziel: [4, 14],
+      gefunden: 'Wuff! Wuff wuff!',
+      sagt: 'Wuff! Wuff! (Wuschel wedelt mit dem Schwanz und kommt mit.)',
+      unterwegs: 'Wuff!',
+      danke: 'Wuschel! Da bist du ja! Danke, Grosser Zwerg!',
+      danach: 'Wuff! (Wuschel will gestreichelt werden.)',
+    },
+    p: {
+      name: 'Pilzsammler Pilo',
+      aussehen: 'pilzsammler',
+      stimme: { hoehe: 0.9 },
+      wunsch: 'beeren',
+      sagt: 'Ich finde heute keinen einzigen Pilz! Dann esse ich halt Beeren. Pflückst du mir welche?',
+      danke: 'Mmmh, süsse Herbstbeeren! Danke!',
+      danach: 'Im Herbst ist der Wald so schön bunt.',
+    },
+    f: {
+      name: 'Försterin Fina',
+      aussehen: 'foersterin',
+      stimme: { hoehe: 1.1 },
+      wunsch: 'tee',
+      sagt: 'Brrr, der Herbstwind ist kalt! Holst du mir einen warmen Tee vom Feuer?',
+      danke: 'Ahh, schön warm. Jetzt friere ich nicht mehr!',
+      danach: 'Pass auf die Eichhörnchen auf, die sammeln gerade Nüsse.',
+    },
+    d: {
+      name: 'Füürio',
+      aussehen: 'drache',
+      zustand: 'froh',
+      stimme: { hoehe: 0.5 },
+      saetze: [
+        'Schau auf den Boden! Siehst du die kleinen Pfotenspuren?',
+        'Hunde laufen gerne den Blättern nach. Die fliegen so lustig herum!',
+      ],
+    },
+  },
+  ereignisse: {
+    beimBetreten: [
+      { sage: ['r', 'Wuschel! Wuuuschel! Wo bist du?'] },
+      { sage: ['held', 'Da ruft ein Kind. Komm, wir fragen, was los ist!'] },
+    ],
+    wennFertig: [
+      { jubel: ['r', 'w', 'p', 'f', 'd'] },
+      { sage: ['r', 'Danke, dass ihr Wuschel gefunden habt! Mein Papa ist Sattler. Er macht Füürio einen Sattel!'] },
+      { sage: ['d', 'Einen Sattel? Für mich? Dann sitzt du beim Fliegen ganz weich!'] },
+      { splash: { titel: 'Wuschel ist wieder da!', text: 'Ihr seid den Spuren gefolgt.', bild: 'fig_hund_jubeln', farbe: 0xd9822b } },
+      { missionFertig: 'wuschel' },
+    ],
+  },
+};
