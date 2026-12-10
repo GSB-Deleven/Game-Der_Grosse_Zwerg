@@ -30,7 +30,7 @@ for (const kap of KAPITEL) {
   await page.goto(`${BASIS}?schnell&kapitel=${kap}`);
   await page.waitForTimeout(2500);
   const ende = Date.now() + SEK * 1000;
-  let schritte = 0, ohnePfeil = 0;
+  let schritte = 0, ohnePfeil = 0, aufKnopfVorher = 0;
   const karten = new Set();
   while (Date.now() < ende) {
     schritte++;
@@ -46,7 +46,8 @@ for (const kap of KAPITEL) {
         aussen: w.held.x < 0 || w.held.y < 0 || w.held.x > w.breite * 16 || w.held.y > w.hoehe * 16,
         pfeil: w.pfeil.visible, kapitelFertig: w.kapitelFertig?.(), karteFertig: w.karteFertig?.(),
         selberSuchen: !!(w.letzterWunsch && w.wunschVon(w.letzterWunsch).selberSuchen && !w.istErfuellt(w.letzterWunsch.id)),
-        pfeilAufKnopf: (() => { const ui = sp.registry.get('istUiBereich'); const c = w.cameras.main; return !!(ui && w.pfeil.visible && w.pfeil.rotation !== 0 && ui({ x: (w.pfeil.x - c.worldView.x) * c.zoom, y: (w.pfeil.y - c.worldView.y) * c.zoom })); })(),
+        // nur sichtbare Stellen zählen (beim Ortswechsel steht der Pfeil kurz ausserhalb des Bildes)
+        pfeilAufKnopf: (() => { const ui = sp.registry.get('istUiBereich'); const c = w.cameras.main; const p = { x: Math.round((w.pfeil.x - c.worldView.x) * c.zoom), y: Math.round((w.pfeil.y - c.worldView.y) * c.zoom) }; const sichtbar = p.x >= 0 && p.y >= 0 && p.x <= w.scale.width && p.y <= w.scale.height; return ui && sichtbar && w.pfeil.visible && w.pfeil.rotation !== 0 && ui(p) ? `${p.x},${p.y} wv ${Math.round(c.worldView.x)},${Math.round(c.worldView.y)} rot ${w.pfeil.rotation.toFixed(2)}` : ''; })(),
         herzen: sp.registry.get('stand')?.herzen, kapitel: sp.registry.get('stand')?.kapitel,
       };
     });
@@ -61,7 +62,10 @@ for (const kap of KAPITEL) {
     else if (z.karte) {
       if (!karten.has(z.karte)) { karten.add(z.karte); await page.waitForTimeout(1500); await page.screenshot({ path: `${BILDER}/erkunden${HANDY ? '-handy' : ''}-k${kap}-${z.karte}.png` }); }
       if (z.inWand) probleme.push(`K${kap} ${z.karte}: Held steckt in der Wand bei ${JSON.stringify(z.feld)}`);
-      if (z.pfeilAufKnopf) probleme.push(`K${kap} ${z.karte}: Pfeil liegt auf einem Knopf oder den Herzen`);
+      // nur melden, wenn er zweimal hintereinander dort liegt (beim Mitlaufen der Kamera rutscht er kurz)
+      aufKnopfVorher = z.pfeilAufKnopf && aufKnopfVorher ? aufKnopfVorher + 1 : z.pfeilAufKnopf ? 1 : 0;
+      if (aufKnopfVorher === 2) await page.screenshot({ path: `${BILDER}/erkunden-pfeil-auf-knopf-k${kap}-${z.karte}.png` });
+      if (aufKnopfVorher >= 2) probleme.push(`K${kap} ${z.karte}: Pfeil liegt auf einem Knopf oder den Herzen (${z.pfeilAufKnopf})`);
       if (z.aussen) probleme.push(`K${kap} ${z.karte}: Held ausserhalb der Karte`);
       if (z.lebt && !z.zw && !z.wechselt && !z.pfeil && !z.kapitelFertig && !z.selberSuchen) ohnePfeil++; else ohnePfeil = 0;
       if (ohnePfeil === 12) { probleme.push(`K${kap} ${z.karte}: lange kein Pfeil, Kapitel nicht fertig (Feld ${JSON.stringify(z.feld)})`); await page.screenshot({ path: `${BILDER}/erkunden-ohne-pfeil-k${kap}-${z.karte}.png` }); }

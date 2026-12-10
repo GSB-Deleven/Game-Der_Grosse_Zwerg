@@ -2002,9 +2002,12 @@ export class Welt extends Phaser.Scene {
       // nicht auf Pause-Knopf, Steuerkreuz, Helfen-Knopf oder Herzen legen: Richtung Bildmitte schieben
       const ui = this.registry.get('istUiBereich');
       const z = this.cameras.main.zoom;
-      for (let i = 0; ui && i < 60 && ui({ x: (px - cam.x) * z, y: (py - cam.y) * z }); i++) {
+      let geschoben = 0;
+      for (; ui && geschoben < 60 && ui({ x: (px - cam.x) * z, y: (py - cam.y) * z }); geschoben++) {
         px += (cam.centerX - px) * 0.08; py += (cam.centerY - py) * 0.08;
       }
+      // etwas Abstand zum Knopfrand, damit er beim Mitlaufen der Kamera nicht wieder darauf rutscht
+      if (geschoben) { px += (cam.centerX - px) * 0.12; py += (cam.centerY - py) * 0.12; }
       const puls = 1 + Math.sin(zeit / 150) * 0.1;
       // am Rand grösser als über einem Ziel, damit Kinder ihn sicher sehen
       this.pfeil.setPosition(px, py).setRotation(winkel - Math.PI / 2).setScale(1.3 * puls).setAlpha(1);
