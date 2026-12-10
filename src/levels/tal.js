@@ -39,7 +39,7 @@ export default {
       wunsch: 'brett',
       anzahl: 3,
       sagt: 'Oh, ist das tief! Mit Brettern vom Holzstapel baue ich eine Brücke.',
-      weiter: 'Klong, klong! Noch {rest} Bretter!',
+      weiter: 'Klong, klong! Noch {rest}!',
       danke: 'Die Brücke ist fertig! Stark und sicher.',
     },
     w: {

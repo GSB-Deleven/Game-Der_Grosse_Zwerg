@@ -33,7 +33,7 @@ export default {
       wunsch: 'schneeball',
       anzahl: 3,
       sagt: 'Hier bauen wir den Schneezwerg! Drei grosse Schneekugeln, eine auf die andere.',
-      weiter: 'Rollen, rollen! Noch {rest} Kugel!',
+      weiter: 'Rollen, rollen! Noch {rest}!',
       danke: 'Ein Schneezwerg mit Hörnerhelm! Der sieht ja aus wie ich!',
     },
     o: {

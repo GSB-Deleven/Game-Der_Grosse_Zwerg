@@ -31,6 +31,7 @@ export class Welt extends Phaser.Scene {
   constructor() { super('Welt'); }
 
   init(daten) {
+    this.lauf = (this.lauf || 0) + 1; // zählt jeden Start der Szene: alte Abläufe (Reden, Warten) erkennen so, dass sie nicht mehr gelten
     this.kartenName = daten.karte || 'dorf';
     this.zielAusgang = daten.ziel;
     this.startPos = daten.pos || null;
@@ -58,6 +59,7 @@ export class Welt extends Phaser.Scene {
     this.dunkelSchicht = null;
     this.maske = null;
     this.wolken = null;
+    this.erreichbarFelder = null;
     this.startFeld = null;
     this.letztePos = null;
     this.laufend = false;
@@ -93,6 +95,10 @@ export class Welt extends Phaser.Scene {
     for (const [name, schritte] of Object.entries(this.karte.ereignisse || {})) {
       if (this.ereignisErledigt(name)) this.fuehreAus(schritte, { still: true });
     }
+    // Erst jetzt stimmt die Karte ganz (z. B. Schnee vor der Höhle geschmolzen): Startplatz nochmals bestimmen.
+    // Ein gespeicherter Platz, von dem man nicht mehr wegkommt (die Karte wurde seither umgebaut), zählt nicht.
+    if (this.anGespeichertemPlatz && this.startFeld && this.sucheWeg([this.startFeld]) === null) this.anGespeichertemPlatz = false;
+    if (!this.anGespeichertemPlatz) { const p = this.startPunkt(); this.setzeHeld(p.x, p.y); }
 
     if (!this.scene.isActive('Oberflaeche')) this.scene.launch('Oberflaeche');
     this.scene.bringToTop('Oberflaeche');
@@ -222,6 +228,10 @@ export class Welt extends Phaser.Scene {
         const z = this.zeilen[y][x];
         const eintrag = LEGENDE[z];
         let fest = !!eintrag?.fest;
+        // Steht ein Bauschild auf dem Feld, auf dem es selber baut (Steinmann), hat der Fortschritt das Zeichen
+        // schon ersetzt: das Schild darum aus der ursprünglichen Karte lesen, sonst fehlt nach dem Neuladen die Baustelle
+        const urspruenglich = this.karte.karte[y][x];
+        if (z !== urspruenglich && /[a-z]/.test(urspruenglich) && figuren[urspruenglich]?.baustelle) spaeter.push([urspruenglich, x, y]);
         if (/[a-z]/.test(z) && figuren[z]) spaeter.push([z, x, y]);
         else if (/[1-9]/.test(z)) {
           const a = { x, y, nummer: z, ...(ausgaenge[z] || {}) };
@@ -268,6 +278,15 @@ export class Welt extends Phaser.Scene {
     }
     this.bodenArt = this.berechneBoden();
     maleBoden(this, `boden_${this.kartenName}`, this.bodenArt);
+    this.erreichbarFelder = null;
+    // Steht der Grosse Zwerg genau dort, wo jetzt etwas Festes ist (Laterne angezündet), einen Schritt daneben stellen
+    if (this.held) {
+      const f = this.heldFeld();
+      if (eintrag.fest && felder.some(([x, y]) => x === f.x && y === f.y)) {
+        const n = this.freiesNachbarfeld(f.x, f.y);
+        if (n) this.held.setPosition(n.x * KACHEL + KACHEL / 2, (n.y + 1) * KACHEL - 4);
+      }
+    }
   }
 
   istWand(x, y) {
@@ -582,7 +601,7 @@ export class Welt extends Phaser.Scene {
         else {
           const nx = h.s.x + Phaser.Math.Between(-40, 40), ny = h.s.y + Phaser.Math.Between(-30, 30);
           const tx = Math.floor(nx / KACHEL), ty = Math.floor((ny - 2) / KACHEL);
-          if (this.istFrei(tx, ty)) h.ziel = { x: nx, y: ny }; else h.warte = 300;
+          if (this.istFrei(tx, ty) && this.erreichbar(tx, ty)) h.ziel = { x: nx, y: ny }; else h.warte = 300;
         }
       }
       if (h.pickt > 0) { h.pickt -= delta; h.s.setTexture(Math.floor(zeit / 150) % 2 ? `${h.tier}2` : `${h.tier}0`); }
@@ -817,18 +836,28 @@ export class Welt extends Phaser.Scene {
   // -------------------------------------------------------------------------
   // HELD
   // -------------------------------------------------------------------------
+  // Wo der Grosse Zwerg auf dieser Karte anfängt: bei der Tür, durch die er kam, sonst beim Startfeld (@)
+  startPunkt() {
+    let start = this.startFeld || { x: 2, y: 2 };
+    if (this.zielAusgang !== undefined) {
+      const a = this.ausgangsFelder.find((f) => String(f.nummer) === String(this.zielAusgang));
+      if (a) start = this.freiesNachbarfeld(a.x, a.y) || start;
+    }
+    return { x: start.x * KACHEL + KACHEL / 2, y: (start.y + 1) * KACHEL - 4 };
+  }
+
+  setzeHeld(x, y) {
+    this.held.setPosition(x, y);
+    this.heldSchatten.setPosition(x, y);
+  }
+
   erzeugeHeld() {
     let x, y;
-    if (this.startPos && this.startPos.karte === this.kartenName && this.istFrei(Math.floor(this.startPos.x / KACHEL), Math.floor((this.startPos.y - 3) / KACHEL))) {
+    this.anGespeichertemPlatz = !!(this.startPos && this.startPos.karte === this.kartenName && this.istFrei(Math.floor(this.startPos.x / KACHEL), Math.floor((this.startPos.y - 3) / KACHEL)));
+    if (this.anGespeichertemPlatz) {
       x = this.startPos.x; y = this.startPos.y;
     } else {
-      let start = this.startFeld || { x: 2, y: 2 };
-      if (this.zielAusgang !== undefined) {
-        const a = this.ausgangsFelder.find((f) => String(f.nummer) === String(this.zielAusgang));
-        if (a) start = this.freiesNachbarfeld(a.x, a.y) || start;
-      }
-      x = start.x * KACHEL + KACHEL / 2;
-      y = (start.y + 1) * KACHEL - 4;
+      ({ x, y } = this.startPunkt());
     }
     this.heldSchatten = this.add.image(x, y, 'bodenschatten').setScale(0.8).setDepth(-60);
     this.held = this.physics.add.sprite(x, y, 'held_unten_steh0').setOrigin(0.5, 46 / 48);
@@ -840,6 +869,26 @@ export class Welt extends Phaser.Scene {
     this.getragen = this.add.image(x, y - 48, 'herz').setVisible(false).setDepth(95000);
     const traegt = this.registry.get('traegt');
     if (traegt) this.nimm(traegt, false);
+  }
+
+  // Kann der Grosse Zwerg dieses Feld von seinem Platz aus erreichen? (Tiere sollen nicht in zugewachsene Lücken laufen)
+  erreichbar(x, y) {
+    if (!this.erreichbarFelder || this.time.now - this.erreichbarZeit > 3000) {
+      const start = this.heldFeld();
+      const felder = new Set([`${start.x},${start.y}`]);
+      const schlange = [start];
+      while (schlange.length) {
+        const f = schlange.shift();
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const k = `${f.x + dx},${f.y + dy}`;
+          if (felder.has(k) || !this.istFrei(f.x + dx, f.y + dy)) continue;
+          felder.add(k); schlange.push({ x: f.x + dx, y: f.y + dy });
+        }
+      }
+      this.erreichbarFelder = felder;
+      this.erreichbarZeit = this.time.now;
+    }
+    return this.erreichbarFelder.has(`${x},${y}`);
   }
 
   freiesNachbarfeld(x, y) {
@@ -1200,10 +1249,14 @@ export class Welt extends Phaser.Scene {
     const a = this.ausgangHier();
     if (this.ausgangGesperrt) { if (!a) this.ausgangGesperrt = false; return; }
     if (!a) return;
+    // Führt ein angetippter Weg nur an der Tür vorbei (Ziel ist etwas anderes), nicht hineinrutschen
+    const ende = this.pfad[this.pfad.length - 1];
+    if (ende && !(ende.x === a.x && ende.y === a.y)) return;
     this.wechselt = true;
     spiele('tuer');
     this.held.setVelocity(0, 0);
-    this.stand.ort = null;
+    // Ziel schon merken: wird das Spiel während des Wechsels (Reisekarte) geschlossen, geht es am neuen Ort weiter
+    this.stand.ort = { karte: a.karte, ziel: a.ziel };
     this.stand.traegt = this.traegt || null;
     // Wunsch von hier mitnehmen (z. B. Torvi draussen will die Jacke von drinnen): der Pfeil zeigt dort zur Quelle
     const lw = this.letzterWunsch;
@@ -1279,7 +1332,9 @@ export class Welt extends Phaser.Scene {
     }
     this.game.events.emit('sprechen', { name, text, bild });
     ducken(true);
-    return sprich(text, { hoehe }).then(() => ducken(false));
+    // Wurde inzwischen die Karte gewechselt, endet der alte Ablauf hier (sonst redet er auf der neuen Karte weiter)
+    const lauf = this.lauf;
+    return sprich(text, { hoehe }).then(() => { if (lauf !== this.lauf) return new Promise(() => {}); ducken(false); return undefined; });
   }
 
   hole(quelle) {
@@ -1637,6 +1692,7 @@ export class Welt extends Phaser.Scene {
     if (nochMehr) {
       this.aktualisiereWunsch(figur);
       this.letzterWunsch = figur;
+      figur.wunschSeit = this.time.now; // «selber suchen» zählt bei jeder neuen Bitte wieder von vorn
       const naechster = this.wunschVon(figur);
       if (naechster.sagt) await this.sage(figur, naechster.sagt);
       return;
@@ -1708,7 +1764,8 @@ export class Welt extends Phaser.Scene {
     const weiter = await this.fuehreAus(schritte);
     if (!this.lebt) return;
     this.stand.ereignisse.push(this.ereignisSchluessel(name));
-    this.sichern();
+    // Geht es von hier weg (Mission geschafft, Kapitelende), den Ort nicht wieder auf diese Karte setzen
+    if (weiter === 'verlassen') { this.stand.traegt = this.traegt || null; sichere(this.registry); } else this.sichern();
     if (weiter !== 'verlassen') this.zwischenszene = false;
   }
 
@@ -1728,6 +1785,11 @@ export class Welt extends Phaser.Scene {
         const felder = [];
         this.zeilen.forEach((z, y) => [...z].forEach((c, x) => { if (c === s.verwandle.von) felder.push([x, y]); }));
         if (felder.length) this.verwandle(felder, s.verwandle.zu);
+      }
+      // Wer bei einem Ereignis dazukam (Königin auf dem Marktplatz), steht nach dem Neuladen wieder dort
+      if (still && s.figurKommt?.nach && !this.figuren.some((f) => f.buchstabe === s.figurKommt.buchstabe)) {
+        const [nx, ny] = s.figurKommt.nach, hf = this.held ? this.heldFeld() : null;
+        if (!(hf && hf.x === nx && hf.y === ny)) this.figurKommt({ ...s.figurKommt, von: s.figurKommt.nach, dauer: 1 });
       }
       if (still) continue;
       if (s.sage) await this.sage(s.sage[0], s.sage[1]);
@@ -1944,8 +2006,15 @@ export class Welt extends Phaser.Scene {
     }
     // Pflicht-Aufgaben zuerst, freiwillige (zusatz) danach
     const pflicht = offen.filter((d) => !d.daten?.zusatz);
-    const n = naechste(pflicht.length ? pflicht : offen);
-    if (n) return ziel(n);
+    if (pflicht.length) return ziel(naechste(pflicht));
+    // Versteckis läuft noch (inzwischen mit jemand anderem geredet): weiter zu den Verstecken
+    if (this.suche) {
+      const ort = naechste(this.suche.orte.filter((o) => !o.geprueft));
+      if (ort) return ziel(ort);
+    }
+    // Pflicht-Aufgabe hinter einer Tür geht vor freiwilligen Figuren hier
+    if (!this.stand.fertig) { const tuer = this.ausgangZu(() => true); if (tuer) return tuer; }
+    if (offen.length) return ziel(naechste(offen));
     // Noch ein Ereignis-Feld offen (z.B. tiefer in die Höhle)?
     if (this.ausloeserFelder.length && this.karte.ereignisse?.ausloeser && !this.ereignisErledigt('ausloeser')) {
       const a = this.ausloeserFelder[0];
@@ -1982,6 +2051,7 @@ export class Welt extends Phaser.Scene {
 
   // Tür zu einer Karte, auf der es einen passenden Wunsch (oder eine Quelle) gibt
   ausgangZu(passt, quelleFuer, weiterImKapitel = false, mitZusatz = false) {
+    let beste = null, besteTiefe = Infinity;
     for (const a of this.ausgangsFelder) {
       if (!a.karte) continue;
       const k = KARTEN[a.karte];
@@ -1989,14 +2059,32 @@ export class Welt extends Phaser.Scene {
       if (weiterImKapitel) treffer = a.weiter === true;
       else if (quelleFuer) treffer = k.karte.some((z) => [...z].some((c) => LEGENDE[c]?.gibt === quelleFuer));
       else {
-        // freiwillige Orte: auch eine Tür weiter schauen (Zuhause -> Dorf -> Haus)
-        const karten = new Set([a.karte]);
-        if (mitZusatz) Object.values(k.ausgaenge || {}).forEach((b) => b.karte !== this.kartenName && karten.add(b.karte));
-        treffer = this.alleWuensche({ mitZusatz }).some((w) => karten.has(w.karte) && !this.istErfuellt(w.id) && passt(w));
+        // auch mehrere Türen weiter schauen (See -> Tal -> Wald -> Berg, Zuhause -> Dorf -> Haus)
+        const offene = new Set(this.alleWuensche({ mitZusatz }).filter((w) => !this.istErfuellt(w.id) && passt(w)).map((w) => w.karte));
+        const tiefe = offene.size ? this.tuerenBis(a.karte, offene, mitZusatz) : Infinity;
+        if (tiefe < besteTiefe) { besteTiefe = tiefe; beste = a; }
+        continue;
       }
       if (treffer) return { x: a.x * KACHEL + KACHEL / 2, y: (a.y + 1) * KACHEL, hoch: 16, feld: a };
     }
-    return null;
+    return beste ? { x: beste.x * KACHEL + KACHEL / 2, y: (beste.y + 1) * KACHEL, hoch: 16, feld: beste } : null;
+  }
+
+  // Durch wie viele weitere Türen muss man von der Karte «von» aus, bis eine der Ziel-Karten erreicht ist?
+  tuerenBis(von, zielKarten, mitZusatz) {
+    const erlaubt = new Set(this.kapitel.karten.concat(mitZusatz ? this.kapitel.zusatz || [] : []));
+    const gesehen = new Set([this.kartenName, von]);
+    let rand = [von];
+    for (let tiefe = 0; rand.length; tiefe++) {
+      if (rand.some((n) => zielKarten.has(n))) return tiefe;
+      const weiter = [];
+      for (const n of rand) for (const b of Object.values(KARTEN[n]?.ausgaenge || {})) {
+        if (!b.karte || gesehen.has(b.karte) || !erlaubt.has(b.karte) || (b.nurWennFertig && !this.stand.fertig)) continue;
+        gesehen.add(b.karte); weiter.push(b.karte);
+      }
+      rand = weiter;
+    }
+    return Infinity;
   }
 
   // Welches Bild neben den Randpfeil kommt: was man dort findet oder wer dort etwas braucht

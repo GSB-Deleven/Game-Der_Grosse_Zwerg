@@ -50,7 +50,7 @@ export default {
       wunsch: 'holz',
       anzahl: 3,
       sagt: 'Hier ist der Fluss schmal. Drei Baumstämme, dann hält der Damm!',
-      weiter: 'Hau ruck! Noch {rest} Stamm!',
+      weiter: 'Hau ruck! Noch {rest}!',
       danke: 'Geschafft! Der Damm steht!',
     },
   },

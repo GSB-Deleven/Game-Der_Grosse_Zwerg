@@ -32,7 +32,7 @@ export default {
       wunsch: 'brett',
       anzahl: 3,
       sagt: 'Die Flügel der Mühle sind kaputt. Drei lange Bretter, dann können wir sie flicken!',
-      weiter: 'Klopf, klopf! Noch {rest} Brett!',
+      weiter: 'Klopf, klopf! Noch {rest}!',
       danke: 'Alle Bretter sind da!',
     },
     a: {

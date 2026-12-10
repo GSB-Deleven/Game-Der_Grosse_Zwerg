@@ -66,7 +66,7 @@ export default {
       wunsch: 'stein',
       anzahl: 3,
       sagt: 'Hier baue ich einen Steinmann. Dann finde ich im Schnee immer den Weg zurück!',
-      weiter: 'Klack! Noch {rest} Steine!',
+      weiter: 'Klack! Noch {rest}!',
       danke: 'Ein Steinmann mit Fähnchen! Jetzt verirrt sich hier oben niemand mehr.',
     },
   },

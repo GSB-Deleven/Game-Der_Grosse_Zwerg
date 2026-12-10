@@ -38,7 +38,7 @@ export default {
       wunsch: 'stein',
       anzahl: 3,
       sagt: 'Hier ist der See zu tief. Wenn ich Steine vom Steinhaufen hineinlege, kann ich darüber gehen!',
-      weiter: 'Platsch! Noch {rest} Steine!',
+      weiter: 'Platsch! Noch {rest}!',
       danke: 'Geschafft! Jetzt komme ich über den See.',
     },
     f: {
