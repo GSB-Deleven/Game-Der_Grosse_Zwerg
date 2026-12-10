@@ -39,4 +39,16 @@ export const FIGUREN_AUSSEHEN = {
   dori: { typ: 'zwerg', haar: 'schwarz', bart: 'gabel', kleid: 'leder', kopf: 'nasenhelm', kopfFarbe: 'kupfer' },
   gimla: { typ: 'zwergin', haar: 'rot', kleid: 'moos', kopf: 'stirnband', kopfFarbe: 'kupfer', schuerze: 'leder' },
   nori: { typ: 'kind', haar: 'braun', kleid: 'orange', kopf: 'kapuze', kopfFarbe: 'leder' },
+  // Missionen der Ehrengarde (Dez. 2026)
+  hirtin: { typ: 'zwergin', haar: 'blond', kleid: 'moos', kopf: 'kapuze', kopfFarbe: 'beige', schuerze: 'beige' },
+  hirtenbub: { typ: 'kind', haar: 'rot', kleid: 'beige', kopf: 'kapuze', kopfFarbe: 'gruen' },
+  balin: { typ: 'zwerg', haar: 'grau', bart: 'gabel', kleid: 'orange', kopf: 'kapuze', kopfFarbe: 'blau', umhang: 'braun' },
+  muellerin: { typ: 'zwergin', haar: 'kastanie', kleid: 'blau', kopf: 'kapuze', kopfFarbe: 'weiss', schuerze: 'weiss' },
+  muellerbub: { typ: 'kind', haar: 'blond', kleid: 'blau', kopf: 'kapuze', kopfFarbe: 'weiss' },
+  lotti: { typ: 'kind', haar: 'schwarz', kleid: 'rosa', kopf: 'kapuze', kopfFarbe: 'gelb' },
+  hofkoch: { typ: 'zwerg', haar: 'rot', bart: 'lang', kleid: 'weiss', kopf: 'glatze', schuerze: 'beige' },
+  hofdame: { typ: 'zwergin', haar: 'rot', kleid: 'rosa', kopf: 'stirnband', kopfFarbe: 'gold', umhang: 'lila' },
+  winterkind: { typ: 'kind', haar: 'braun', kleid: 'weinrot', kopf: 'kapuze', kopfFarbe: 'weiss' },
+  winterkind2: { typ: 'kind', haar: 'blond', kleid: 'gruen', kopf: 'kapuze', kopfFarbe: 'weinrot' },
+  opa: { typ: 'zwerg', haar: 'weiss', bart: 'lang', kleid: 'braun', kopf: 'kapuze', kopfFarbe: 'weinrot', umhang: 'moos' },
 };

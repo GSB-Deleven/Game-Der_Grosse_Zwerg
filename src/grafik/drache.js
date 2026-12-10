@@ -219,3 +219,82 @@ export function baueTier(art) {
   mach('links_reden', { blick: -1, mund: true }); mach('rechts_reden', { blick: 1, mund: true });
   return bilder;
 }
+
+// ---------------------------------------------------------------------------
+// TROLL GROMM (von vorne, 48 x 52): gross, rund, moosgrün und eigentlich ganz lieb.
+// zustand 'weh' = Zahnweh (Tuch um den Kopf, dicke Backe), 'froh' = wieder gesund
+// ---------------------------------------------------------------------------
+const TROLL = ['#3e5a3a', '#6a8a5a', '#9ab884'];
+const TROLL_BAUCH = ['#7a8a5a', '#a8b880', '#d0dca8'];
+const MOOS = ['#2a4a1e', '#3f6a2a', '#6a9a3a'];
+const TUCH = ['#a8a0b0', '#e8e4ee', '#ffffff'];
+export const TROLL_B = 48;
+export const TROLL_H = 52;
+
+function trollVorne(e, { zustand = 'weh', atmen = 0, blick = 0, mund = false, augen = 'offen', jubeln = false }) {
+  const weh = zustand === 'weh';
+  const oy = -atmen - (jubeln ? 2 : 0);
+  const cx = 24;
+  // Beine und Füsse
+  teil(e, (t) => { rechteck(t, 13, 40, 8, 10, TROLL); rechteck(t, 27, 40, 8, 10, TROLL); ellipse(t, 16, 50, 6, 2.5, TROLL); ellipse(t, 32, 50, 6, 2.5, TROLL); });
+  // Körper mit Fellweste
+  teil(e, (t) => { ellipse(t, cx, 32 + oy, 15, 12, TROLL); ellipse(t, cx, 35 + oy, 9, 8, TROLL_BAUCH); });
+  teil(e, (t) => { vieleck(t, [[10, 26 + oy], [18, 24 + oy], [16, 40 + oy], [10, 38 + oy]], RAMPEN.leder); vieleck(t, [[38, 26 + oy], [30, 24 + oy], [32, 40 + oy], [38, 38 + oy]], RAMPEN.leder); });
+  // Arme
+  teil(e, (t) => {
+    if (jubeln) { rechteck(t, 3, 10 + oy, 6, 16, TROLL, { rund: 2 }); rechteck(t, 39, 10 + oy, 6, 16, TROLL, { rund: 2 }); }
+    else if (weh) { rechteck(t, 6, 26 + oy, 6, 14, TROLL, { rund: 2 }); rechteck(t, 36, 14 + oy, 6, 16, TROLL, { rund: 2 }); } // hält sich die Backe
+    else { rechteck(t, 5, 26 + oy, 6, 15, TROLL, { rund: 2 }); rechteck(t, 37, 26 + oy, 6, 15, TROLL, { rund: 2 }); }
+  });
+  // Ohren und Kopf
+  teil(e, (t) => { ellipse(t, 11, 14 + oy, 3, 4, TROLL); ellipse(t, 37, 14 + oy, 3, 4, TROLL); });
+  teil(e, (t) => {
+    ellipse(t, cx, 14 + oy, 12, 11, TROLL);
+    if (weh) ellipse(t, 32, 18 + oy, 5, 5, TROLL, { licht: 0.3 }); // dicke Backe
+  });
+  // Moos-Haare oben
+  teil(e, (t) => { for (const [x, y, r] of [[18, 4, 3.5], [24, 3, 4], [30, 4, 3.5], [21, 6, 3], [27, 6, 3]]) ellipse(t, x, y + oy, r, r * 0.8, MOOS); });
+  // Knollennase
+  teil(e, (t) => ellipse(t, cx, 17 + oy, 4, 3.4, TROLL, { licht: 0.5 }));
+  if (weh) { // Tuch von unter dem Kinn über die Backen bis auf den Kopf, oben ein Knoten mit zwei Zipfeln
+    teil(e, (t) => {
+      for (let y = 0; y < 30; y++) for (let x = 8; x < 41; x++) {
+        const nx = (x + 0.5 - cx) / 12.5, ny = (y + 0.5 - 15) / 12.5;
+        const d = Math.hypot(nx, ny);
+        if (d > 0.84 && d < 1.06 && (Math.abs(nx) > 0.35 || ny > 0)) t.setze(x, y + oy, d > 0.97 ? TUCH[0] : TUCH[1 + ((x + y) % 4 === 0 ? 1 : 0)]);
+      }
+      ellipse(t, 20, 2 + oy, 3.5, 2, TUCH); ellipse(t, 28, 2 + oy, 3.5, 2, TUCH); ellipse(t, 24, 3 + oy, 1.8, 1.8, TUCH);
+    });
+  }
+  const g = new Ebene(e.b, e.h);
+  for (const ax of [19, 28]) {
+    if (augen === 'zu' || (jubeln && !weh)) { for (const [dx, dy] of [[0, 1], [1, 0], [2, 1]]) g.setze(ax + dx, 12 + dy + oy, UMRISS); }
+    else {
+      ellipse(g, ax + 1, 12 + oy, 2, 2, ['#ffffff', '#ffffff', '#ffffff']);
+      g.setze(ax + 1 + Math.round(blick), 12 + oy, UMRISS); g.setze(ax + 1 + Math.round(blick), 13 + oy, UMRISS);
+    }
+  }
+  // Brauen: Zahnweh = traurig schräg
+  if (weh) for (const [x, y] of [[17, 9], [18, 8], [19, 8], [29, 8], [30, 8], [31, 9]]) g.setze(x, y + oy, MOOS[0]);
+  if (!weh) for (const x of [15, 16, 32, 33]) g.setze(x, 18 + oy, '#ff9a9a');
+  if (mund || jubeln) {
+    for (let x = 20; x <= 28; x++) g.setze(x, 21 + oy, '#3a1a1a');
+    for (let x = 21; x <= 27; x++) g.setze(x, 22 + oy, '#8a2a2a');
+    g.setze(21, 21 + oy, '#ffffff'); g.setze(27, 21 + oy, '#ffffff');
+  } else if (weh) {
+    for (const [x, y] of [[20, 22], [21, 21], [22, 21], [23, 21], [24, 21], [25, 21], [26, 21], [27, 22]]) g.setze(x, y + oy, UMRISS);
+  } else {
+    for (const [x, y] of [[19, 20], [20, 21], [21, 22], [22, 22], [23, 22], [24, 22], [25, 22], [26, 22], [27, 21], [28, 20]]) g.setze(x, y + oy, UMRISS);
+    g.setze(22, 23 + oy, '#ffffff'); g.setze(26, 23 + oy, '#ffffff');
+  }
+  g.aufmalen(e);
+}
+
+export function baueTroll(zustand = 'weh') {
+  const bilder = {};
+  const mach = (name, opt) => { const e = new Ebene(TROLL_B, TROLL_H); trollVorne(e, { zustand, ...opt }); bilder[name] = e; };
+  mach('steh0', {}); mach('steh1', { atmen: 1 }); mach('blinzeln', { augen: 'zu' }); mach('reden', { mund: true });
+  mach('jubeln', { jubeln: true }); mach('links', { blick: -1 }); mach('rechts', { blick: 1 });
+  mach('links_reden', { blick: -1, mund: true }); mach('rechts_reden', { blick: 1, mund: true });
+  return bilder;
+}

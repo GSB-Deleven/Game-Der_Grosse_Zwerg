@@ -11,6 +11,13 @@ for (const [name, k] of Object.entries(KARTEN)) {
   const zeilen = k.karte.map((z) => [...z]);
   const H = zeilen.length, B = zeilen[0].length;
   zeilen.forEach((z, y) => { if (z.length !== B) melde(`${name}: Zeile ${y} hat ${z.length} statt ${B} Zeichen`); });
+  // Hof beim Zuhause: Felder müssen frei sein; geprüft wird mit allen Hof-Dingen (die blockieren am meisten)
+  for (const [teil, felder] of Object.entries(k.hof || {})) {
+    for (const [x, y, c] of felder) {
+      if (!'.,'.includes(zeilen[y]?.[x])) melde(`${name}: Hof «${teil}» bei (${x},${y}) steht nicht auf freiem Gras`);
+      else zeilen[y][x] = c;
+    }
+  }
   const figuren = k.figuren || {};
   for (const z of new Set(zeilen.flat())) {
     if (/[a-z]/.test(z) && !figuren[z]) melde(`${name}: Figur "${z}" steht auf der Karte, fehlt aber unter figuren`);
@@ -30,11 +37,11 @@ for (const [name, k] of Object.entries(KARTEN)) {
       const f = figuren[c];
       if (/[a-z]/.test(c) && f) {
         if (f.baustelle) {
-          if (gebaut) f.baustelle.baue.forEach((st) => (typeof st[0] === 'number' ? [st] : st).forEach(([bx, by]) => { fest[by][bx] = !!LEGENDE[f.baustelle.zu]?.fest; }));
+          if (gebaut) f.baustelle.baue.forEach((st, i) => (typeof st[0] === 'number' ? [st] : st).forEach(([bx, by]) => { fest[by][bx] = !!LEGENDE[[].concat(f.baustelle.zu)[Math.min(i, [].concat(f.baustelle.zu).length - 1)]]?.fest; }));
           else fest[y][x] = true;
           if (!gebaut) dinge.push({ was: `Bauaufgabe ${c}`, x, y, b: 1, h: 1, wunsch: f.wunsch });
         } else {
-          const gross = f.aussehen === 'drache';
+          const gross = f.aussehen === 'drache' || f.aussehen === 'troll';
           const fx = gross ? x - 1 : x, fy = gross ? y - 1 : y, fb = gross ? 3 : 1, fh = gross ? 2 : 1;
           for (let yy = fy; yy < fy + fh; yy++) for (let xx = fx; xx < fx + fb; xx++) fest[yy][xx] = true;
           dinge.push({ was: `Figur ${c} (${f.name})`, x: fx, y: fy, b: fb, h: fh });

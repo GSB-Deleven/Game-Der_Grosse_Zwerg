@@ -58,6 +58,7 @@ export function leererSpielstand(name = 'Zwerg', bild = 'held') {
     ort: null, // { karte, x, y }
     traegt: null,
     spielzeit: 0, // Sekunden
+    hof: [], // Dinge beim Zuhause (Ehrengarde), siehe HOF in src/levels/missionen.js
     gespeichertAm: null,
     version: SPIELSTAND_VERSION,
   };

@@ -107,7 +107,7 @@ Das Spiel füllt jeden Bildschirm aus. **Quer** liegt das Steuerkreuz rechts und
 | 3️⃣ **Die grosse Reise** | See, Tal, Wald, Berg | Trittsteine über den See, eine Brücke übers Tal, Glühwürmchen im dunklen Wald, eine Strickleiter und Mut für die ängstlichen Zwerge |
 | 4️⃣ **Der Drache** | Gipfel, Höhle | Die Fackel geht aus, zwei leuchtende Augen … *«Halt, lieber Drache, ich will dir nichts tun!»* Füürio wird ein Freund. |
 | 5️⃣ **Der Flug und das Fest** | Flug, Marktplatz | Auf Füürio über das ganze Reich bis zum Schloss. Die Königin ernennt beide zu Ehrenmitgliedern der Garde. |
-| 🛡️ **Die Ehrengarde** | Zuhause, Missionen | Nach dem Abspann geht es weiter: Missionen am Missionsbrett (Staudamm bauen, Post fliegen …). Jede Mission baut das gemeinsame Zuhause aus (Zelt → Holzhütte → Steinhaus) oder bringt neue Kleider. Ein Weg führt zurück ins Dorf, zu den Häusern und zur Mine. |
+| 🛡️ **Die Ehrengarde** | Zuhause, Missionen | Nach dem Abspann geht es weiter: 8 Missionen am Missionsbrett (Staudamm, Post fliegen, Schafe, Nebelwald, Mühle, Troll mit Zahnweh, Kuchen für die Königin, Winterfest), die nacheinander frei werden. Jede Mission baut das gemeinsame Zuhause aus (Zelt → Holzhütte → Steinhaus → Turm), bringt etwas für den Hof (Garten, Laternen, Nest für Füürio) oder neue Kleider. Ein Weg führt zurück ins Dorf, zu den Häusern und zur Mine. |
 
 <table>
 <tr>

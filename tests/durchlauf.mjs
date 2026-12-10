@@ -12,7 +12,7 @@ const BILDER = process.env.BILDER || 'test-bilder';
 const KAP = process.env.KAPITEL;
 fs.mkdirSync(BILDER, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, hasTouch: !process.env.OHNE_TOUCH });
 const fehler = [];
 page.on('pageerror', (e) => fehler.push(e.message + '\n' + (e.stack || '').split('\n').slice(0, 3).join('\n')));
@@ -84,7 +84,7 @@ while (Date.now() - start < 60 * 60 * 1000) {
     const gewaehlt = await page.evaluate(() => {
       const m = window.spiel.scene.getScene('Missionen');
       const erledigt = window.spiel.registry.get('stand').missionen || [];
-      const i = m.karten.findIndex((k) => k.m && !erledigt.includes(k.m.id));
+      const i = m.karten.findIndex((k) => k.m && !k.gesperrt && !erledigt.includes(k.m.id));
       if (i < 0) return null;
       m.waehle(i); m.los();
       return m.karten[i].m.id;

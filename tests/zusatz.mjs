@@ -10,24 +10,26 @@ const BILDER = process.env.BILDER || 'test-bilder';
 fs.mkdirSync(BILDER, { recursive: true });
 const pruefe = (ok, text) => { console.log(`${ok ? '✔' : '✘'} ${text}`); if (!ok) process.exitCode = 1; };
 
-const browser = await chromium.launch();
+// Alle Missionen schon geschafft: sonst zeigt der Pfeil zuerst zum Missionsbrett (neue Missionen gehen vor)
+const ALLE_MISSIONEN = ['damm', 'post', 'schafe', 'nebel', 'muehle', 'troll', 'kuchen', 'winter'];
+const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const fehler = [];
 page.on('pageerror', (e) => fehler.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('ERR_CERT')) fehler.push(m.text()); });
 
-// Ein Spielstand wie aus einer älteren Version (ohne neue Felder): Kapitel 6, Spiel geschafft, beide Missionen
-await page.addInitScript(() => {
+// Ein Spielstand wie aus einer älteren Version (ohne neue Felder): Kapitel 6, Spiel geschafft, alle Missionen
+await page.addInitScript((ALLE_MISSIONEN) => {
   if (sessionStorage.getItem('gestartet')) return;
   sessionStorage.setItem('gestartet', '1');
   localStorage.clear();
   const stand = {
     name: 'Liv', bild: 'held', kapitel: 6, erfuellt: ['damm:a'], herzen: 40, introGesehen: true,
     geschichten: ['intro', 'kapitel2', 'kapitel3', 'kapitel4', 'kapitel6'], fortschritt: {}, ereignisse: [],
-    fertig: true, missionen: ['damm', 'post'], ort: null, traegt: null,
+    fertig: true, missionen: ALLE_MISSIONEN, ort: null, traegt: null,
   };
   localStorage.setItem('grosser-zwerg-plaetze-v2', JSON.stringify({ plaetze: [stand, null, null] }));
-});
+}, ALLE_MISSIONEN);
 await page.goto(`${BASIS}${BASIS.includes('?') ? '&' : '?'}schnell`);
 await page.waitForTimeout(2500);
 await page.keyboard.press('Space');
@@ -95,7 +97,7 @@ await page.screenshot({ path: `${BILDER}/zusatz-dorf-voll.png` });
 // Spielstand gespeichert? (neue Herzen, Missionen und «fertig» noch da)
 await page.evaluate(() => window.spiel.scene.getScene('Welt').sichern());
 const gespeichert = await page.evaluate(() => JSON.parse(localStorage.getItem('grosser-zwerg-plaetze-v2')).plaetze[0]);
-pruefe(gespeichert.kapitel === 6 && gespeichert.fertig && gespeichert.missionen.length === 2 && gespeichert.herzen > 40,
+pruefe(gespeichert.kapitel === 6 && gespeichert.fertig && gespeichert.missionen.length === ALLE_MISSIONEN.length && gespeichert.herzen > 40,
   `Spielstand erhalten (Kapitel ${gespeichert.kapitel}, ${gespeichert.herzen} Herzen, Missionen ${gespeichert.missionen})`);
 pruefe(!fehler.length, `Keine Fehler im Browser${fehler.length ? `: ${fehler.join(' | ')}` : ''}`);
 await browser.close();

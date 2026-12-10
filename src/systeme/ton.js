@@ -51,6 +51,7 @@ const TOENE = {
   tuer: () => { note(196, 0, 0.12, { typ: 'triangle', laut: 0.15 }); note(147, 0.1, 0.18, { typ: 'triangle', laut: 0.15 }); rauschen(0, 0.2, 0.03, 500); },
   schritt: () => rauschen(0, 0.04, 0.025, 900),
   kling: () => { note(1760, 0, 0.25, { typ: 'triangle', laut: 0.05 }); note(2637, 0, 0.18, { typ: 'sine', laut: 0.03 }); rauschen(0, 0.05, 0.03, 4000); },
+  maeh: () => { note(330, 0, 0.35, { typ: 'sawtooth', laut: 0.035, gleiten: 0.92 }); note(336, 0.02, 0.33, { typ: 'triangle', laut: 0.05, gleiten: 0.9 }); },
   gack: () => { note(700, 0, 0.07, { gleiten: 1.4, laut: 0.05 }); note(900, 0.09, 0.09, { gleiten: 0.7, laut: 0.05 }); },
   strecken: () => note(392, 0, 0.18, { typ: 'triangle', gleiten: 2, laut: 0.08 }),
   fanfare: () => {

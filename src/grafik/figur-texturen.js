@@ -1,5 +1,5 @@
 import { baueHeld, baueFigur, alsTextur } from './figuren-baukasten.js';
-import { baueDrache, baueTier, baueAugen, baueFlugDrache } from './drache.js';
+import { baueDrache, baueTier, baueAugen, baueFlugDrache, baueTroll } from './drache.js';
 import { FIGUREN_AUSSEHEN } from './figuren-liste.js';
 import { KLEIDER } from '../levels/missionen.js';
 
@@ -22,17 +22,19 @@ export function heldTexturen(scene, kleid = 'standard') {
 // Grösse einer Figur: wo die Füsse sind und wie viele Felder sie belegt
 export function figurMasse(name) {
   if (name === 'drache') return { fussY: 58 / 60, felderB: 3, felderH: 2, schatten: 2.4 };
+  if (name === 'troll') return { fussY: 51 / 52, felderB: 3, felderH: 2, schatten: 2 };
   return { fussY: 34 / 36, felderB: 1, felderH: 1, schatten: 0.7 };
 }
 
 // Bilder einer Figur anlegen; gibt den Namens-Anfang zurück, z.B. "fig_mama_" (+ steh0, reden, …)
 // zustand: nur beim Drachen ('ernst' oder 'froh')
 export function figurTexturen(scene, name, zustand) {
-  const vorsilbe = name === 'drache' ? `fig_drache_${zustand || 'ernst'}_` : `fig_${name}_`;
+  const vorsilbe = name === 'drache' ? `fig_drache_${zustand || 'ernst'}_` : name === 'troll' ? `fig_troll_${zustand || 'weh'}_` : `fig_${name}_`;
   if (scene.textures.exists(`${vorsilbe}steh0`)) return vorsilbe;
   let bilder;
   if (name === 'drache') bilder = baueDrache(zustand || 'ernst');
   else if (name === 'pony') bilder = baueTier('pony');
+  else if (name === 'troll') bilder = baueTroll(zustand || 'weh');
   else {
     const aussehen = FIGUREN_AUSSEHEN[name];
     if (!aussehen) throw new Error(`Unbekanntes Aussehen: ${name} (siehe src/grafik/figuren-liste.js)`);

@@ -18,7 +18,7 @@
   <script type="module">
     import { baueHeld, baueFigur, alsCanvas } from './src/grafik/figuren-baukasten.js';
     import { FIGUREN_AUSSEHEN } from './src/grafik/figuren-liste.js';
-    import { baueDrache, baueTier, baueAugen, baueFlugDrache } from './src/grafik/drache.js';
+    import { baueDrache, baueTier, baueAugen, baueFlugDrache, baueTroll } from './src/grafik/drache.js';
     import { alleWeltBilder, maleBoden } from './src/grafik/welt-grafik.js';
     const f = +(new URLSearchParams(location.search).get('f') || 4);
     const inhalt = document.getElementById('inhalt');
@@ -67,13 +67,24 @@
       setze(drache.jubeln, 1072, 366, 3.4);
       inhalt.append(c);
     }
+    // ?nur=garde: alles für die Missionen der Ehrengarde (Troll, Zuhause, Hof, neue Gegenstände)
+    if (nur === 'garde') {
+      const { objekte, kleinteile } = alleWeltBilder();
+      const wahl = (q, namen) => Object.fromEntries(namen.map((n) => [n, q[n]]));
+      gruppe('Troll Gromm – Zahnweh', baueTroll('weh'));
+      gruppe('Troll Gromm – froh', baueTroll('froh'));
+      gruppe('Zuhause und Hof', wahl(objekte, ['zuhause0', 'zuhause1', 'zuhause2', 'zuhause3', 'gemuesebeet', 'drachennest', 'laterne']));
+      gruppe('Missionen', wahl(objekte, ['muehle_kaputt', 'muehle', 'laterne_aus', 'bienenstock', 'feuerkessel', 'mehlsack', 'eierkorb', 'kuchen', 'schafgatter', 'schneehaufen', 'schnee1', 'schnee2', 'schnee3', 'schneetanne', 'schneefels']));
+      gruppe('Gegenstände', wahl(kleinteile, ['schaf0', 'schaf1', 'schaf2', 'honig', 'mehl', 'ei', 'schneeball']));
+      for (const n of ['hirtin', 'hirtenbub', 'balin', 'muellerin', 'muellerbub', 'lotti', 'hofkoch', 'hofdame', 'winterkind', 'winterkind2', 'opa']) gruppe(n, { steh0: baueFigur(FIGUREN_AUSSEHEN[n]).steh0, jubeln: baueFigur(FIGUREN_AUSSEHEN[n]).jubeln });
+    }
     if (!nur || nur === 'drache') {
       gruppe('Füürio – ernst', baueDrache('ernst'));
       gruppe('Füürio – froh', baueDrache('froh'));
       gruppe('Füürio – Flug', { oben: baueFlugDrache(0), mitte: baueFlugDrache(1), unten: baueFlugDrache(2), augen: baueAugen() });
       gruppe('Pony', baueTier('pony'));
     }
-    if (!['welt', 'drache', 'gruppenbild'].includes(nur)) {
+    if (!['welt', 'drache', 'gruppenbild', 'garde'].includes(nur)) {
       const held = baueHeld();
       for (const richtung of ['unten', 'oben', 'seite']) {
         gruppe(`Grosser Zwerg – ${richtung}`, Object.fromEntries(Object.entries(held).filter(([k]) => k.startsWith(`held_${richtung}`))));

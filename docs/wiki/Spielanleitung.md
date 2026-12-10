@@ -24,7 +24,8 @@
 - Beim **Drachenflug** zeigt eine Tafel, wie man Füürio steuert: auf dem Handy nach oben oder unten wischen, am Computer ↑ und ↓.
 - Im **Menü** genügt ein Tipp neben das Fenster, um weiterzuspielen.
 - **Nach dem Abspann** geht es weiter mit der **Ehrengarde**: Am Missionsbrett eine Mission antippen (sie wird vorgelesen),
-  nochmals tippen oder «Los!» – nach jeder Mission wird das Zuhause schöner oder es gibt neue Kleider (rote Kiste).
+  nochmals tippen oder «Los!» – nach jeder Mission wird das Zuhause schöner, auf dem Hof kommt etwas dazu oder es gibt neue Kleider
+  (rote Kiste). Karten mit Schloss gehen auf, sobald die Missionen davor geschafft sind.
 - **Häuser und Mine (freiwillig):** In drei Häuser der Zwergenfeste kann man hineingehen (Tür unten in der Mitte),
   in die Küche von Opa Balin, die Stube mit Baby Fili und zu Grossmutter Hedda. Dort gibt es Aufgaben – und Bauer Torvi
   draussen friert: Seine Jacke hängt drinnen am Haken. In der **Zwergenmine** (Eingang im Dorf) suchen Dori, Gimla und
