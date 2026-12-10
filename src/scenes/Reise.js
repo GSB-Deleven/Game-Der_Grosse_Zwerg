@@ -37,6 +37,8 @@ export class Reise extends Phaser.Scene {
     this.unterwegs = false;
     this.fertig = false;
     this.gewaehlt = -1;
+    this.blick = false;
+    this.stickGekippt = false;
   }
 
   create() {
@@ -90,20 +92,21 @@ export class Reise extends Phaser.Scene {
       cam.scrollY -= (p.y - p.prevPosition.y) / cam.zoom;
     });
     const taste = () => { if (this.unterwegs) this.renne(); else if (this.frei) this.waehleLos(); };
-    this.input.keyboard.on('keydown-SPACE', taste);
-    this.input.keyboard.on('keydown-ENTER', taste);
+    for (const k of ['SPACE', 'ENTER', 'E']) this.input.keyboard.on(`keydown-${k}`, taste);
     this.input.keyboard.on('keydown-ESC', () => { if (this.frei && !this.unterwegs) this.zurueck(); });
-    this.input.keyboard.on('keydown-LEFT', () => this.blaettere(-1));
-    this.input.keyboard.on('keydown-RIGHT', () => this.blaettere(1));
-    this.input.keyboard.on('keydown-UP', () => this.blaettere(-1));
-    this.input.keyboard.on('keydown-DOWN', () => this.blaettere(1));
+    // Pfeiltasten oder WASD: der gelbe Rahmen springt zum nächsten Ort in diese Richtung
+    for (const [tasten, dx, dy] of [[['LEFT', 'A'], -1, 0], [['RIGHT', 'D'], 1, 0], [['UP', 'W'], 0, -1], [['DOWN', 'S'], 0, 1]]) {
+      for (const k of tasten) this.input.keyboard.on(`keydown-${k}`, () => this.richtung(dx, dy));
+    }
     this.input.gamepad?.on('down', (pad, k) => {
       if (this.unterwegs) { this.renne(); return; }
       if (!this.frei) return;
       if (k.index === 1 || k.index === 9) this.zurueck();
       else if (k.index === 0) this.waehleLos();
-      else if (k.index === 14 || k.index === 12) this.blaettere(-1);
-      else if (k.index === 15 || k.index === 13) this.blaettere(1);
+      else if (k.index === 14) this.richtung(-1, 0);
+      else if (k.index === 15) this.richtung(1, 0);
+      else if (k.index === 12) this.richtung(0, -1);
+      else if (k.index === 13) this.richtung(0, 1);
     });
     this.events.once('shutdown', () => verstummen());
     this.richteKamerasEin();
@@ -125,6 +128,7 @@ export class Reise extends Phaser.Scene {
       this.uiCam.setSize(w, h).setZoom(zu).centerOn(480, 270);
       this.schild.setPosition(480, 40 - ry);
       this.zurueckKnopf?.setPosition(90 - rx, 500 + ry);
+      this.hinweis?.setPosition(480, 92 - ry);
       this.hochkant = h > w * 1.2;
       if (this.hochkant) {
         const zoom = Math.max(z, (h * 0.62) / 540), sichtH = h / zoom;
@@ -235,9 +239,10 @@ export class Reise extends Phaser.Scene {
   }
 
   update(zeit, delta) {
+    this.pruefeStick();
     if (!this.unterwegs) {
       // Stehen und atmen
-      if (this.held && !this.fertig) this.held.setTexture(`held_unten_steh${Math.floor(zeit / 600) % 2}`);
+      if (this.held && !this.fertig && !this.blick) this.held.setTexture(`held_unten_steh${Math.floor(zeit / 600) % 2}`).setFlipX(false);
       return;
     }
     this.strecke = Math.min(this.laenge, this.strecke + this.geschwindigkeit * this.tempo * delta);
@@ -289,43 +294,89 @@ export class Reise extends Phaser.Scene {
   // SELBER REISEN (ab der Ehrengarde)
   // -------------------------------------------------------------------------
   starteAuswahl() {
-    this.ziele = Object.keys(ORTE).filter((id) => this.sichtbar(id) && (ORTE[id].mission || ankunft(id)))
-      .sort((a, b) => ORTE[a].x - ORTE[b].x);
+    this.ziele = Object.keys(ORTE).filter((id) => this.sichtbar(id) && (ORTE[id].mission || ankunft(id)));
     for (const id of this.ziele) {
       const ort = this.orte[id];
       const zone = this.add.zone(ort.o.x * SKALA, ort.o.y * SKALA - 24, 84, 84).setInteractive({ useHandCursor: true }).setDepth(60);
       zone.on('pointerup', () => { if (this.gezogen < 10) this.tippeOrt(id); });
       this.tweens.add({ targets: ort.punkt, scale: SKALA * 1.3, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     }
+    // Gut sichtbare Auswahl für Tastatur und Controller: dicker gelber Rahmen und der gelbe Pfeil darüber
     this.auswahlRahmen = this.add.graphics().setDepth(55);
+    this.auswahlRahmen.lineStyle(10, 0x1b1420, 0.9).strokeRoundedRect(-50, -50, 100, 100, 16);
+    this.auswahlRahmen.lineStyle(6, 0xf2c94c, 1).strokeRoundedRect(-50, -50, 100, 100, 16);
+    this.tweens.add({ targets: this.auswahlRahmen, scale: 1.08, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.auswahlPfeil = this.add.image(0, 0, 'pfeil').setScale(3.4).setDepth(56);
+    this.tweens.add({ targets: this.auswahlPfeil, y: '+=10', duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.zurueckKnopf = knopf(this, 90, 500, { text: 'Zurück', breite: 150, hoehe: 54, groesse: 24, farbe: 0x5c5460 }, () => this.zurueck()).setDepth(100);
     this.ui.push(this.zurueckKnopf);
-    this.zeigeText('Wohin reisen wir? Tipp auf einen Ort!');
+    // Hinweis für Eltern (Kinder hören es vorgelesen)
+    this.hinweis = this.add.text(480, 92, 'Pfeiltasten / WASD: aussuchen · Leertaste / Enter: losgehen', stil(16, '#f4e8c8', { strokeThickness: 0, backgroundColor: '#2a1c14', padding: { x: 10, y: 4 } })).setOrigin(0.5, 0.5).setDepth(100).setAlpha(0.92);
+    this.ui.push(this.hinweis);
+    // Am Anfang steht der Rahmen dort, wo der Zwerg gerade ist
+    this.markiere(Math.max(0, this.ziele.indexOf(this.von)), { still: true });
+    this.zeigeText('Wohin reisen wir?');
   }
 
-  blaettere(d) {
+  // Nächster Ort in einer Richtung (Pfeiltasten, WASD, Steuerkreuz, Stick)
+  richtung(dx, dy) {
     if (!this.frei || this.unterwegs || this.fertig || !this.ziele?.length) return;
-    const i = this.gewaehlt < 0 ? Math.max(0, this.ziele.indexOf(this.von)) : (this.gewaehlt + d + this.ziele.length) % this.ziele.length;
-    this.markiere(i);
+    const jetzt = ORTE[this.ziele[this.gewaehlt]] || ORTE[this.von];
+    let beste = -1, wert = Infinity;
+    this.ziele.forEach((id, i) => {
+      if (i === this.gewaehlt) return;
+      const o = ORTE[id];
+      const vx = o.x - jetzt.x, vy = o.y - jetzt.y;
+      const vor = vx * dx + vy * dy;          // wie weit in die gewünschte Richtung
+      const quer = Math.abs(vx * dy - vy * dx); // wie weit daneben
+      if (vor <= 2 || quer > vor * 2.2) return;
+      const w = vor + quer * 1.8;
+      if (w < wert) { wert = w; beste = i; }
+    });
+    if (beste < 0) { spiele('tuer'); this.tweens.add({ targets: this.auswahlRahmen, x: this.auswahlRahmen.x + dx * 8, y: this.auswahlRahmen.y + dy * 8, duration: 70, yoyo: true }); return; }
+    this.markiere(beste);
   }
 
-  markiere(i) {
+  // Stick des Controllers: einmal kippen = ein Ort weiter
+  pruefeStick() {
+    const pad = this.input.gamepad?.pad1;
+    if (!pad || !this.frei || this.unterwegs) return;
+    const x = pad.leftStick.x, y = pad.leftStick.y;
+    const r = Math.abs(x) > 0.6 ? [Math.sign(x), 0] : Math.abs(y) > 0.6 ? [0, Math.sign(y)] : null;
+    if (r && !this.stickGekippt) this.richtung(r[0], r[1]);
+    this.stickGekippt = !!r;
+  }
+
+  markiere(i, { still = false } = {}) {
     this.gewaehlt = i;
-    const o = ORTE[this.ziele[i]];
-    spiele('knopf');
-    this.auswahlRahmen.clear().lineStyle(5, 0xffffff).strokeRoundedRect(o.x * SKALA - 42, o.y * SKALA - 70, 84, 84, 14);
-    this.zeigeText(o.name);
+    const id = this.ziele[i], o = ORTE[id];
+    const x = o.x * SKALA, y = o.y * SKALA - 26;
+    const bild = this.orte[id].bild;
+    const oben = Math.min(y - 50, o.y * SKALA - bild.displayHeight - 6);
+    if (still) { this.auswahlRahmen.setPosition(x, y); this.auswahlPfeil.setPosition(x, oben - 22); }
+    else {
+      spiele('knopf');
+      this.tweens.add({ targets: this.auswahlRahmen, x, y, duration: 140, ease: 'Quad.easeOut' });
+      this.tweens.killTweensOf(this.auswahlPfeil);
+      this.tweens.add({ targets: this.auswahlPfeil, x, y: oben - 22, duration: 140, ease: 'Quad.easeOut',
+        onComplete: () => this.tweens.add({ targets: this.auswahlPfeil, y: '+=10', duration: 380, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }) });
+      this.zeigeText(o.name);
+    }
+    // Zwerg schaut zum gewählten Ort; hochkant läuft die Karte zum Rahmen
+    const h = ORTE[this.von];
+    if (h && id !== this.von) this.held.setTexture(Math.abs(o.x - h.x) > Math.abs(o.y - h.y) ? 'held_seite_steh0' : `held_${o.y < h.y ? 'oben' : 'unten'}_steh0`).setFlipX(o.x < h.x);
+    this.blick = id !== this.von;
+    if (this.hochkant) { this.cameras.main.stopFollow(); this.cameras.main.pan(x, y, 250, 'Sine.easeInOut'); }
   }
 
   waehleLos() {
-    if (this.unterwegs || this.fertig) return;
-    if (this.gewaehlt < 0) { this.blaettere(0); return; }
+    if (this.unterwegs || this.fertig || this.gewaehlt < 0) return;
     this.tippeOrt(this.ziele[this.gewaehlt]);
   }
 
   tippeOrt(id) {
     if (this.unterwegs || this.fertig) return;
-    this.auswahlRahmen.clear();
+    this.auswahlRahmen.setVisible(false); this.auswahlPfeil.setVisible(false); this.hinweis?.setVisible(false);
     if (id === this.von) { this.zeigeText('Da sind wir doch schon!'); this.time.delayedCall(SCHNELL ? 100 : 900, () => this.angekommen(id)); return; }
     this.losGehen(id);
   }

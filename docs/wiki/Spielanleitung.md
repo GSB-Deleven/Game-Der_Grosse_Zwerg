@@ -34,6 +34,8 @@
 - Geht es an einen neuen Ort (vom Dorf zum Schloss, vom See ins Tal ...), läuft der Grosse Zwerg über die **Reisekarte**.
   Antippen oder eine Taste lässt ihn rennen. Neue Orte liegen im Nebel, bis man dort ankommt. In der Ehrengarde öffnet
   man die Karte selber (Kartengestell beim Zuhause oder Menü) und tippt den Ort an, wo man hin will.
+  Mit Pfeiltasten, WASD oder Steuerkreuz springt ein gelber Rahmen mit Pfeil von Ort zu Ort (der Name wird vorgelesen),
+  Leertaste, Enter oder A am Controller startet die Reise.
 - Bei besonderen Momenten gibt es eine grosse **Einblendung mit Konfetti**.
 
 Es gibt keine Gegner, man kann nichts falsch machen und nichts verlieren.
