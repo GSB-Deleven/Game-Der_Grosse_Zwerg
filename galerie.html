@@ -20,6 +20,7 @@
     import { FIGUREN_AUSSEHEN } from './src/grafik/figuren-liste.js';
     import { baueDrache, baueTier, baueAugen, baueFlugDrache, baueTroll } from './src/grafik/drache.js';
     import { alleWeltBilder, maleBoden } from './src/grafik/welt-grafik.js';
+    import { reisekarteEbene, ORT_BILDER } from './src/grafik/reisekarte.js';
     const f = +(new URLSearchParams(location.search).get('f') || 4);
     const inhalt = document.getElementById('inhalt');
     const gruppe = (titel, bilder) => {
@@ -78,13 +79,18 @@
       gruppe('Gegenstände', wahl(kleinteile, ['schaf0', 'schaf1', 'schaf2', 'honig', 'mehl', 'ei', 'schneeball']));
       for (const n of ['hirtin', 'hirtenbub', 'balin', 'muellerin', 'muellerbub', 'lotti', 'hofkoch', 'hofdame', 'winterkind', 'winterkind2', 'opa']) gruppe(n, { steh0: baueFigur(FIGUREN_AUSSEHEN[n]).steh0, jubeln: baueFigur(FIGUREN_AUSSEHEN[n]).jubeln });
     }
+    // ?nur=reisekarte: die Karte des Zwergenreichs und die Orte darauf (Szene «Reise»)
+    if (nur === 'reisekarte') {
+      gruppe('Reisekarte', { karte: reisekarteEbene() });
+      gruppe('Orte', Object.fromEntries(Object.entries(ORT_BILDER).map(([n, bau]) => [n, bau()])));
+    }
     if (!nur || nur === 'drache') {
       gruppe('Füürio – ernst', baueDrache('ernst'));
       gruppe('Füürio – froh', baueDrache('froh'));
       gruppe('Füürio – Flug', { oben: baueFlugDrache(0), mitte: baueFlugDrache(1), unten: baueFlugDrache(2), augen: baueAugen() });
       gruppe('Pony', baueTier('pony'));
     }
-    if (!['welt', 'drache', 'gruppenbild', 'garde'].includes(nur)) {
+    if (!['welt', 'drache', 'gruppenbild', 'garde', 'reisekarte'].includes(nur)) {
       const held = baueHeld();
       for (const richtung of ['unten', 'oben', 'seite']) {
         gruppe(`Grosser Zwerg – ${richtung}`, Object.fromEntries(Object.entries(held).filter(([k]) => k.startsWith(`held_${richtung}`))));

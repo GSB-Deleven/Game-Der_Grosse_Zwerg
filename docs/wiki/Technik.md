@@ -9,7 +9,9 @@
 | Pfad | Inhalt |
 |---|---|
 | `src/main.js` | Start, Szenen, Taste F (Vollbild) |
-| `src/scenes/` | Titel, Spielstaende, Geschichte, Welt (das eigentliche Spiel), Oberflaeche (Herzen, Sprechfeld, Touch), Pause (Menü), Splash, Entscheidung, Flug, KapitelEnde, Abspann |
+| `src/scenes/` | Titel, Spielstaende, Geschichte, Welt (das eigentliche Spiel), Oberflaeche (Herzen, Sprechfeld, Touch), Pause (Menü), Splash, Entscheidung, Flug, KapitelEnde, Abspann, Reise (Reisekarte) |
+| `src/levels/reisekarte.js` | Orte und Wege der Reisekarte, `ortVon(karte)`, `reiseWeg(a, b)`, `bekannteOrte(stand)` |
+| `src/grafik/reisekarte.js` | Die gemalte Karte des Zwergenreichs (240 x 135, 4-fach) und die Orts-Bilder |
 | `src/levels/` | Karten als Textraster, `legende.js` (Zeichen → Boden/Objekt), `index.js` (Karten + Kapitel) |
 | `src/grafik/figuren-baukasten.js` | Figuren aus Teilen (farbiger Umriss, 5-Ton-Schattierung, Haarsträhnen, alle Laufphasen) |
 | `src/grafik/figuren-liste.js` | Aussehen aller Figuren |

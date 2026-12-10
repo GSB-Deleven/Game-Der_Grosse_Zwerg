@@ -135,6 +135,6 @@ export class Abspann extends Phaser.Scene {
     this.weg = true;
     verstummen();
     stoppeMusik();
-    starteKapitel(this);
+    starteKapitel(this, { reiseVon: 'markt' }); // vom Fest nach Hause, über die Reisekarte
   }
 }

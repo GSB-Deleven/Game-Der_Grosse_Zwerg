@@ -12,6 +12,7 @@ import { GEGENSTAENDE, WEGWEISER } from '../texte/de.js';
 import { beiGroesse } from '../systeme/bildschirm.js';
 import { MISSIONEN, KLEIDER, HOF, belohnungVon } from '../levels/missionen.js';
 import { schliesseMissionAb } from '../systeme/missionen.js';
+import { ortVon } from '../levels/reisekarte.js';
 
 const TEMPO = 84;          // Lauftempo (Pixel pro Sekunde)
 const SCHRITTWEITE = 30;   // so viele Pixel pro ganzem Laufzyklus
@@ -243,7 +244,8 @@ export class Welt extends Phaser.Scene {
       }
     }
     // Figuren zuletzt (grosse Figuren sperren mehrere Felder)
-    for (const [z, x, y] of spaeter) this.erzeugeFigur(z, figuren[z], x, y);
+    // bisKapitel: wer später nicht mehr hier ist (Füürio wohnt ab der Ehrengarde beim Zuhause, nicht mehr in der Höhle)
+    for (const [z, x, y] of spaeter) if (!(figuren[z].bisKapitel < this.stand.kapitel)) this.erzeugeFigur(z, figuren[z], x, y);
     this.sperre.setCollisionByExclusion([-1]);
     this.physics.world.setBounds(0, 0, this.breite * KACHEL, this.hoehe * KACHEL);
   }
@@ -301,6 +303,7 @@ export class Welt extends Phaser.Scene {
     if (eintrag.objekt === 'wegweiser') this.dinge.push({ typ: 'schild', bild, feld: { x, y, b, h } });
     if (eintrag.objekt === 'anschlagbrett') this.dinge.push({ typ: 'missionen', bild, feld: { x, y, b, h } });
     if (eintrag.objekt === 'kleiderkiste') this.dinge.push({ typ: 'kleider', bild, feld: { x, y, b, h } });
+    if (eintrag.objekt === 'reisekarte') this.dinge.push({ typ: 'reisekarte', bild, feld: { x, y, b, h } });
     if (eintrag.objekt?.startsWith('zuhause')) this.zuhauseBild = bild;
     if (eintrag.gibt) {
       const ding = { typ: 'quelle', gibt: eintrag.gibt, objekt: eintrag.objekt, bild, feld: { x, y, b, h } };
@@ -1207,7 +1210,14 @@ export class Welt extends Phaser.Scene {
     if (lw?.id && !this.istErfuellt(lw.id) && this.wunschVon(lw).wunsch) this.registry.set('fremderWunsch', { id: lw.id, wunsch: this.wunschVon(lw).wunsch });
     sichere(this.registry);
     this.cameras.main.fadeOut(300);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.restart({ karte: a.karte, ziel: a.ziel }));
+    // Führt die Tür an einen anderen Ort (z. B. vom See ins Tal), läuft der Zwerg dazwischen über die Reisekarte
+    const von = ortVon(this.kartenName), nach = ortVon(a.karte);
+    this.cameras.main.once('camerafadeoutcomplete', () => {
+      if (von && nach && von !== nach) {
+        this.scene.stop('Oberflaeche');
+        this.scene.start('Reise', { von, nach, weiter: { szene: 'Welt', daten: { karte: a.karte, ziel: a.ziel } } });
+      } else this.scene.restart({ karte: a.karte, ziel: a.ziel });
+    });
   }
 
   pruefeAusloeser() {
@@ -1251,6 +1261,7 @@ export class Welt extends Phaser.Scene {
     else if (ding.typ === 'versteck') this.schaueHinter(ding);
     else if (ding.typ === 'missionen') this.oeffneMissionen();
     else if (ding.typ === 'kleider') this.wechsleKleid(ding);
+    else if (ding.typ === 'reisekarte') this.oeffneReisekarte();
     else this.redeMit(ding);
   }
 
@@ -1431,6 +1442,18 @@ export class Welt extends Phaser.Scene {
   }
 
   // Missionsbrett der Garde
+  // Die Reisekarte selber öffnen (ab der Ehrengarde): besuchte Orte antippen und hinreisen
+  darfReisen() { return this.stand.kapitel >= 6 && !!ortVon(this.kartenName); }
+
+  oeffneReisekarte() {
+    if (this.zwischenszene || this.wechselt || !this.darfReisen()) return;
+    this.wechselt = true;
+    this.sichern();
+    sichere(this.registry);
+    const zurueck = { karte: this.kartenName, pos: { ...this.stand.ort } };
+    this.verlasse(() => this.scene.start('Reise', { frei: true, von: ortVon(this.kartenName), zurueck }));
+  }
+
   oeffneMissionen() {
     if (this.zwischenszene) return;
     this.sichern();
@@ -1719,7 +1742,11 @@ export class Welt extends Phaser.Scene {
       if (s.figurKommt) await this.figurKommt(s.figurKommt);
       if (s.missionFertig) {
         schliesseMissionAb(this.registry, s.missionFertig);
-        this.verlasse(() => this.scene.start('Welt', { karte: KAPITEL[6].start }));
+        // nach Hause: über die Reisekarte vom Missionsort zum Zuhause
+        const von = ortVon(this.kartenName);
+        this.verlasse(() => (von && von !== 'zuhause'
+          ? this.scene.start('Reise', { von, nach: 'zuhause', weiter: { szene: 'Welt', daten: { karte: KAPITEL[6].start } } })
+          : this.scene.start('Welt', { karte: KAPITEL[6].start })));
         return 'verlassen';
       }
       if (s.kapitelEnde) { this.verlasse(() => this.scene.start('KapitelEnde', { kapitel: this.stand.kapitel })); return 'verlassen'; }

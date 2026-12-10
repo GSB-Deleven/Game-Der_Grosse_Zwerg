@@ -51,7 +51,7 @@ for (const kap of KAPITEL) {
         herzen: sp.registry.get('stand')?.herzen, kapitel: sp.registry.get('stand')?.kapitel,
       };
     });
-    const oben = z.aktiv.find((a) => ['Geschichte', 'Splash', 'Entscheidung', 'KapitelEnde', 'Flug', 'Abspann', 'Pause', 'Missionen'].includes(a));
+    const oben = z.aktiv.find((a) => ['Geschichte', 'Splash', 'Entscheidung', 'KapitelEnde', 'Flug', 'Abspann', 'Pause', 'Missionen', 'Reise'].includes(a));
     if (oben === 'Splash') { await page.evaluate(() => { const s = window.spiel.scene.getScene('Splash'); if (!s.fertig) s.schliessen(); }); }
     else if (oben === 'KapitelEnde') { await page.evaluate(() => window.spiel.scene.getScene('KapitelEnde').weiter()); }
     else if (oben === 'Flug') { await page.waitForTimeout(3000); await page.evaluate(() => window.spiel.scene.getScene('Flug').ende()); }

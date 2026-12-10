@@ -65,6 +65,7 @@ export default {
       aussehen: 'drache',
       stimme: { hoehe: 0.5, tempo: 0.9 },
       versteckt: true,
+      bisKapitel: 5, // danach wohnt Füürio beim Zuhause (Besuch über die Reisekarte)
       licht: 110,
       wuensche: [
         { wunsch: 'pilze', sagt: 'Mein Bauch knurrt so laut! Bringst du mir leuchtende Pilze aus der Ecke dort?', danke: 'Mmmh! Die schmecken wunderbar! Danke!' },

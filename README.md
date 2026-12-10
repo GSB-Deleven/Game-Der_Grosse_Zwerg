@@ -120,6 +120,27 @@ Das Spiel füllt jeden Bildschirm aus. **Quer** liegt das Steuerkreuz rechts und
 </tr>
 </table>
 
+### 🧭 Die Reisekarte
+
+Zwischen den Orten läuft der Grosse Zwerg über eine gemalte Karte des Zwergenreichs: von der Zwergenfeste zum Schloss,
+zum See, durchs Tal und den dunklen Wald bis hinauf zu Füürios Höhle. Unbekannte Orte liegen noch im Nebel, beim
+Ankommen wird der Ort entdeckt. Antippen lässt den Zwerg rennen. In der Ehrengarde öffnet man die Karte am
+Kartengestell beim Zuhause (oder im Menü) und reist frei: Ort antippen, der Name wird vorgelesen, der Zwerg läuft hin.
+Geschaffte Missionen stehen als rote Garde-Fähnchen auf der Karte und lassen sich von dort nochmals spielen.
+
+<table>
+<tr>
+<td width="68%"><img src="docs/bilder/reisekarte.png" alt="Unterwegs ins tiefe Tal"></td>
+<td width="32%"><img src="docs/bilder/reisekarte-hochkant.png" alt="Reisekarte hochkant"></td>
+</tr>
+<tr>
+<td align="center">Unterwegs ins tiefe Tal, noch viel Nebel</td>
+<td align="center">Hochkant läuft die Karte mit</td>
+</tr>
+</table>
+
+![Reisekarte in der Ehrengarde: alle Orte und Missionen](docs/bilder/reisekarte-ehrengarde.png)
+
 ![Thronsaal der Königin](docs/bilder/thronsaal.png)
 
 ![Trittsteine am See](docs/bilder/see.png)

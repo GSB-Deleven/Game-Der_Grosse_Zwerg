@@ -85,6 +85,7 @@ export const LEGENDE = {
   '§': { fest: true, objekt: 'zuhause', breite: 3, hoehe: 2 },       // Bild hängt von der Ausbaustufe ab
   'Ø': { fest: true, objekt: 'anschlagbrett' },
   'Þ': { fest: true, objekt: 'kleiderkiste' },
+  '¶': { fest: true, objekt: 'reisekarte' }, // Landkarte auf einem Gestell: öffnet die Reisekarte (Ehrengarde)
   'Ð': { fest: true, objekt: 'stammhaufen', gibt: 'holz' },
   'Ç': { boden: 'wasser', fest: true },                             // überflutete Wiese
   'Ŧ': { boden: 'wasser', objekt: 'dammstamm', flach: true, schatten: false }, // Damm aus Baumstämmen – begehbar

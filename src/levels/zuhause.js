@@ -1,6 +1,6 @@
 // KAPITEL 6 – Das Zuhause von Grossem Zwerg und Füürio, auf einer Lichtung im Wald
 // §  = das Zuhause (wird mit jeder Mission grösser: Zelt → Holzhütte → Steinhaus)
-// Ø  = Missionsbrett der Garde, Þ = Kleiderkiste
+// Ø  = Missionsbrett der Garde, Þ = Kleiderkiste, ¶ = Reisekarte (besuchte Orte antippen und hinreisen)
 // hof: Dinge, die mit Missionen dazukommen (siehe HOF in missionen.js): [x, y, Zeichen] werden gesetzt,
 //      sobald der Spielstand das Ding hat. Die Felder müssen auf der Karte frei sein ('.').
 export default {
@@ -14,7 +14,7 @@ export default {
     'T...P.........<...*..........<',
     'T<...,.....§++........,....<<<',
     'T..........+++...............<',
-    'T<.*......Þ.:........d......<<',
+    'T<.*......Þ.:.¶......d......<<',
     'T......<....:................<',
     'T<.,........::::::::::Ø.....<<',
     'T.....P.....:.........:......<',

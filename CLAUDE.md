@@ -99,6 +99,13 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
   Mira hat jetzt zwei Wünsche (Licht, dann zu Mama Moosbart begleiten). Thronsaal: Prinz Bodo spielt Versteckis.
   Marktplatz: Tilda, Bruno und Nella zu Füürio bringen, danach Abspann (`KAPITEL[5].wennFertig`).
 
+- Reisekarte (10.12.2026, Branch `claude/project-thread-f20ati`): Szene `Reise` (`src/scenes/Reise.js`), Daten
+  `src/levels/reisekarte.js` (ORTE, WEGE, `ortVon`), Bild `src/grafik/reisekarte.js`. Wird gestartet von
+  `Welt.pruefeAusgang` (Tür an einen anderen Ort), `starteKapitel({ reiseVon })`, `starteMission` / `missionFertig`
+  und frei ab Kapitel 6 (`Welt.oeffneReisekarte`: Kartengestell `¶` im Zuhause, Menü-Knopf). Kapitel 6 hat alle alten
+  Karten unter `besuch` (Weiterspielen nach Neuladen). Hochkant: zweite Kamera für Schild/Knopf, Karte folgt dem Zwerg, mit Finger verschiebbar.
+  Vorschau `galerie.html?nur=reisekarte`.
+
 ## Offene Ideen
 - Issue #20: noch mehr Missionen, Zubehör für Füürio (Sattel, Halstuch).
 - Issue #11: echte Stimmen statt Plappern.

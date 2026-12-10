@@ -1,11 +1,12 @@
 import { MISSIONEN } from '../levels/missionen.js';
+import { ortVonMission } from '../levels/reisekarte.js';
 import { sichere } from './speichern.js';
 import { stoppeMusik } from './musik.js';
 import { verstummen } from './stimme.js';
 
 // Eine Mission starten. Schon gespielte Missionen können nochmals gespielt werden:
 // dann wird die Karte wieder wie neu (nur die Belohnung gibt es nicht zweimal).
-export function starteMission(scene, id) {
+export function starteMission(scene, id, { ohneReise = false, von = 'zuhause' } = {}) {
   const m = MISSIONEN.find((x) => x.id === id);
   const stand = scene.registry.get('stand');
   if (m.karte) {
@@ -21,7 +22,9 @@ export function starteMission(scene, id) {
   verstummen();
   stoppeMusik();
   ['Welt', 'Oberflaeche', 'Missionen'].forEach((s) => scene.scene.stop(s));
-  if (m.karte) scene.scene.start('Welt', { karte: m.karte });
+  const ort = ortVonMission(id);
+  if (m.karte && ort && !ohneReise) scene.scene.start('Reise', { von, nach: ort, weiter: { szene: 'Welt', daten: { karte: m.karte } } });
+  else if (m.karte) scene.scene.start('Welt', { karte: m.karte });
   else scene.scene.start(m.szene, m.daten);
 }
 

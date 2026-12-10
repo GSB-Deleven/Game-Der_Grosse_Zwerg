@@ -54,6 +54,9 @@ kommt etwas dazu (Gemüsegarten, Laternen, Nest für Füürio) oder es gibt neue
 (in der **roten Kiste** kann man sich umziehen). Geschaffte Missionen haben einen Haken und lassen sich nochmals spielen.
 Missionen werden **nacheinander frei**: Es sind immer zwei offen, die übrigen zeigen ein Schloss.
 Vom Zuhause führt links ein Weg zurück in die **Zwergenfeste** – mit den Häusern und der Mine.
+Am **Kartengestell** beim Zuhause (oder im Menü unter «Reisekarte») öffnet sich die **Reisekarte**: Jeden Ort, den man
+schon kennt, kann man antippen und hinreisen, auch zurück zum See, in den Wald oder zu Füürios alter Höhle.
+Geschaffte Missionen stehen dort als Fähnchen und lassen sich von der Karte aus nochmals spielen.
 
 | Mission | Was passiert | Belohnung |
 |---|---|---|

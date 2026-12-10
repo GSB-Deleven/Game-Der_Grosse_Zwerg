@@ -126,6 +126,8 @@ export const KAPITEL = {
     name: 'Die Ehrengarde',
     karten: ['zuhause', 'damm', 'weide', 'nebelwald', 'muehle', 'trollbruecke', 'schlosskueche', 'winterdorf'],
     zusatz: ['dorf', 'bibliothek', ...DORF_ZUSATZ], // vom Zuhause aus zurück ins Dorf
+    // über die Reisekarte kann man alle alten Orte besuchen (dort weiterspielen nach dem Neuladen)
+    besuch: ['burghof', 'thronsaal', 'marktplatz', 'see', 'tal', 'wald', 'berg', 'gipfel', 'hoehle'],
     start: 'zuhause',
     intro: 'kapitel6',
   },

@@ -97,6 +97,7 @@ Weitere Möglichkeiten:
 | `selberSuchen: true`, `falsch: '…'` (in einem Wunsch) | **Selber suchen** (z. B. Farben): Der Pfeil zeigt die richtige Quelle erst, wenn man einmal das Falsche gebracht hat. `falsch` wird dann gesagt |
 | `geschenk: 'fackel'` | Gibt nach dem Helfen etwas mit |
 | `versteckt: true` | Erst unsichtbar, erscheint durch ein Ereignis (`zeige`) |
+| `bisKapitel: 5` | Ab dem nächsten Kapitel ist die Figur nicht mehr da (z. B. Füürio in der Höhle, wenn man in der Ehrengarde über die Reisekarte zurückkommt) |
 | `licht: 70`, `lichtNachErfuellt: true` | Leuchtet (in dunklen Karten), optional erst nach dem Helfen |
 | `sprecher: 'held'` | Der Grosse Zwerg spricht die Texte selbst |
 | `aussehen: 'drache'`, `zustand: 'froh'` | Füürio (belegt 3 × 2 Felder) |
@@ -193,6 +194,10 @@ Aufgaben über eine Tür hinweg gehen von selbst: Wunsch draussen (`wunsch: 'jac
 **Spielstand:** Buchstaben bestehender Figuren nie umbenennen (sonst gehen erfüllte Wünsche verloren), neue Figuren
 bekommen neue Buchstaben.
 
+**Reisekarte:** Gehört die neue Karte zu einem Ort auf der Reisekarte, in `src/levels/reisekarte.js` bei diesem Ort unter
+`karten` eintragen (oder einen neuen Ort mit Bild anlegen). Führt eine Tür an einen anderen Ort, läuft der Zwerg
+dazwischen von selbst über die Karte; Türen innerhalb eines Orts (Haus, Mine) gehen direkt.
+
 Coole Momente mit Splash stehen unter `meilensteine` (`{ herzen: 1 }`, `{ wunsch: 'frucht' }`, `{ figuren: ['see:a'] }`).
 
 ## 8. Neue Mission für die Ehrengarde (Kapitel 6)
@@ -216,7 +221,11 @@ Nach dem Abspann wählt man Missionen am Missionsbrett. So kommt eine neue dazu:
    (Mühle, das Ganze wird am Schluss mit `verwandle` getauscht), Laterne anzünden mit `schild: 'laterne_aus', zu: '!', icon: false`,
    Troll als grosse Figur `aussehen: 'troll', zustand: 'weh'` (am Schluss `{ zustand: ['g', 'froh'] }`).
    Vorschau aller Ehrengarde-Bilder: `galerie.html?nur=garde`.
-5. `KAPITEL=6 node tests/durchlauf.mjs` spielt alle Missionen automatisch durch.
+5. **Reisekarte:** In `src/levels/reisekarte.js` unter `ORTE` einen Missionsort mit `mission: 'meine-id'`, Name, `hin`-Text
+   (wird beim Losgehen vorgelesen) und Platz `x, y` (Karte ist 240 x 135 Punkte) eintragen, unter `WEGE` einen Weg
+   dorthin (`['zuhause', 'meinort', [knickX, knickY]]`). Ein kleines Bild in `ORT_BILDER` in `src/grafik/reisekarte.js` malen
+   (gleicher Name wie der Ort). Ohne Eintrag startet die Mission einfach ohne Reise. Vorschau: `galerie.html?nur=reisekarte`.
+6. `KAPITEL=6 node tests/durchlauf.mjs` spielt alle Missionen automatisch durch.
 
 ## 9. Ausprobieren
 - `npm run pruefen` – findet Tippfehler und unerreichbare Figuren

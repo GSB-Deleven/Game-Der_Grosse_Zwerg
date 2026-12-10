@@ -106,15 +106,23 @@ export class Pause extends Phaser.Scene {
     const stand = this.registry.get('stand');
     if (this.imSpiel && stand) this.inhalt.add(this.add.text(480, 185, `${stand.name} · Kapitel ${stand.kapitel} · ${stand.herzen} Herzen`, stil(22, '#cccccc')).setOrigin(0.5));
     const weiter = () => this.weiter();
-    this.eintrag(knopf(this, 480, 250, { text: 'Weiterspielen', breite: 340, hoehe: 64, groesse: 30, icon: 'herz', iconScale: 2.5 }, weiter), weiter);
+    // Ab der Ehrengarde: Reisekarte öffnen (dann rücken die anderen Knöpfe etwas zusammen)
+    const welt = this.scene.get('Welt');
+    const reisen = this.imSpiel && welt?.darfReisen?.();
+    const y = reisen ? [240, 312, 380, 452] : [250, null, 330, 420];
+    this.eintrag(knopf(this, 480, y[0], { text: 'Weiterspielen', breite: 340, hoehe: 64, groesse: 30, icon: 'herz', iconScale: 2.5 }, weiter), weiter);
+    if (reisen) {
+      const karte = () => { this.scene.stop(); this.scene.resume(this.von); welt.oeffneReisekarte(); };
+      this.eintrag(knopf(this, 480, y[1], { text: 'Reisekarte', breite: 340, hoehe: 60, groesse: 28, farbe: 0x8a5a33 }, karte), karte);
+    }
     if (this.imSpiel) {
       const speichern = () => {
         const ok = sichere(this.registry);
         this.meldung.setText(ok ? 'Gespeichert!' : 'Speichern ging leider nicht').setAlpha(1);
         this.tweens.add({ targets: this.meldung, alpha: 0, delay: 1400, duration: 400 });
       };
-      this.eintrag(knopf(this, 480, 330, { text: 'Speichern', breite: 340, hoehe: 60, groesse: 28, farbe: 0x3f6fb5 }, speichern), speichern);
-      this.meldung = this.add.text(480, 372, '', stil(20, '#8fd46c')).setOrigin(0.5);
+      this.eintrag(knopf(this, 480, y[2], { text: 'Speichern', breite: 340, hoehe: reisen ? 54 : 60, groesse: 28, farbe: 0x3f6fb5 }, speichern), speichern);
+      this.meldung = this.add.text(480, y[2] + 40, '', stil(20, '#8fd46c')).setOrigin(0.5);
       this.inhalt.add(this.meldung);
       const titel = () => {
         sichere(this.registry);
@@ -123,7 +131,7 @@ export class Pause extends Phaser.Scene {
         ['Oberflaeche', 'Welt', 'Splash', 'Entscheidung'].forEach((s) => this.scene.stop(s));
         this.scene.start('Titel');
       };
-      this.eintrag(knopf(this, 480, 420, { text: 'Zum Titelbild', breite: 340, hoehe: 56, groesse: 24, farbe: 0x8a2a3c }, titel), titel);
+      this.eintrag(knopf(this, 480, y[3], { text: 'Zum Titelbild', breite: 340, hoehe: 56, groesse: 24, farbe: 0x8a2a3c }, titel), titel);
     }
   }
 

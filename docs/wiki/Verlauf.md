@@ -111,6 +111,18 @@ wächst sichtbar: Gemüsegarten, Laternen, ein Nest für Füürio, Steinhaus und
 
 ---
 
+## 7 · Die Reisekarte — 10.12.2026
+
+Das Zwergenreich bekommt eine Landkarte, ganz im Code gemalt: Berge mit Schnee, der Fluss durch den See, die Schlucht
+im Tal, der Nebelwald und der dunkle Wald. Zwischen den Orten läuft der Grosse Zwerg darüber, der Nebel über neuen
+Orten verzieht sich beim Ankommen. In der Ehrengarde reist man frei, geschaffte Missionen tragen ein Garde-Fähnchen.
+
+| Unterwegs | Ehrengarde: alles entdeckt |
+|---|---|
+| ![Reisekarte 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/reisekarte.png) | ![Reisekarte Ehrengarde 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/reisekarte-ehrengarde.png) |
+
+---
+
 ## 🔭 Wohin es geht
 
 - **Grafik:** Füürio und das Pony im neuen Look, Wasserlilien und Schilf am See, weiche Schatten von

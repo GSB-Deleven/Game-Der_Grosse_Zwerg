@@ -31,6 +31,9 @@
   draussen friert: Seine Jacke hängt drinnen am Haken. In der **Zwergenmine** (Eingang im Dorf) suchen Dori, Gimla und
   Nori Fackel, Kristalle und Leuchtpilze. Alles freiwillig: Die Geschichte geht auch ohne weiter.
   In der Ehrengarde führt vom Zuhause ein Weg zurück ins Dorf.
+- Geht es an einen neuen Ort (vom Dorf zum Schloss, vom See ins Tal ...), läuft der Grosse Zwerg über die **Reisekarte**.
+  Antippen oder eine Taste lässt ihn rennen. Neue Orte liegen im Nebel, bis man dort ankommt. In der Ehrengarde öffnet
+  man die Karte selber (Kartengestell beim Zuhause oder Menü) und tippt den Ort an, wo man hin will.
 - Bei besonderen Momenten gibt es eine grosse **Einblendung mit Konfetti**.
 
 Es gibt keine Gegner, man kann nichts falsch machen und nichts verlieren.

@@ -59,7 +59,7 @@ while (Date.now() - start < 60 * 60 * 1000) {
   const fingerabdruck = JSON.stringify([z.aktiv, z.karte, z.pos, z.herzen, z.zw, z.traegt]);
   if (fingerabdruck !== letzterAbdruck) { letzterAbdruck = fingerabdruck; stillSeit = Date.now(); }
   else if (Date.now() - stillSeit > 90000) { await foto('fehler'); throw new Error(`Nichts passiert seit 90 s: ${JSON.stringify(z)}`); }
-  const szene = z.aktiv.find((a) => ['Geschichte', 'Splash', 'Entscheidung', 'KapitelEnde', 'Flug', 'Abspann', 'Pause', 'Missionen'].includes(a)) || (z.aktiv.includes('Welt') ? 'Welt' : z.aktiv[0]);
+  const szene = z.aktiv.find((a) => ['Geschichte', 'Splash', 'Entscheidung', 'KapitelEnde', 'Flug', 'Abspann', 'Pause', 'Missionen', 'Reise'].includes(a)) || (z.aktiv.includes('Welt') ? 'Welt' : z.aktiv[0]);
   const schluessel = szene === 'Welt' ? `welt-${z.karte}` : `${szene}-${z.kapitel}`;
   if (!gesehen.has(schluessel)) {
     gesehen.add(schluessel);
@@ -97,6 +97,7 @@ while (Date.now() - start < 60 * 60 * 1000) {
   if (szene === 'Geschichte') await page.keyboard.press('Space');
   else if (szene === 'Splash') await page.evaluate(() => { const s = window.spiel.scene.getScene('Splash'); if (!s.fertig) s.schliessen(); });
   else if (szene === 'Entscheidung') await page.keyboard.press('Space');
+  else if (szene === 'Reise') await page.keyboard.press('Space'); // Zwerg rennt über die Reisekarte
   else if (szene === 'KapitelEnde') await page.evaluate(() => window.spiel.scene.getScene('KapitelEnde').weiter());
   else if (szene === 'Flug') { await page.waitForTimeout(5000); await foto(`k${z.kapitel}-flug-mitte`); await page.evaluate(() => window.spiel.scene.getScene('Flug').ende()); await page.waitForTimeout(1500); }
   else if (szene === 'Welt' && z.lebt && !z.zw) {

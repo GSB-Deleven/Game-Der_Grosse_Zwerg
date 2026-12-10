@@ -20,6 +20,7 @@ import { Entscheidung } from './scenes/Entscheidung.js';
 import { Flug } from './scenes/Flug.js';
 import { Abspann } from './scenes/Abspann.js';
 import { Missionen } from './scenes/Missionen.js';
+import { Reise } from './scenes/Reise.js';
 
 // Das Spiel rechnet mit 960 x 540 Punkten. Die Spielwelt wird 3-fach vergrössert
 // gezeigt (so sieht man 20 x 11 Kacheln) – der typische Retro-Look.
@@ -58,7 +59,7 @@ const spiel = new Phaser.Game({
   scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
   physics: { default: 'arcade', arcade: { debug: false } },
   input: { gamepad: controllerErlaubt, activePointers: 3 },
-  scene: [Boot, Titel, Spielstaende, Geschichte, Welt, Oberflaeche, Pause, Splash, Entscheidung, Flug, Abspann, KapitelEnde, Missionen],
+  scene: [Boot, Titel, Spielstaende, Geschichte, Welt, Oberflaeche, Pause, Splash, Entscheidung, Flug, Abspann, KapitelEnde, Missionen, Reise],
 });
 
 // Hochkant spielen (einhändig), falls eingeschaltet: Spielfeld dreht sich mit dem Handy
@@ -135,7 +136,7 @@ function sichernBeimVerlassen() {
     const welt = spiel.scene.getScene('Welt');
     if (welt?.sys.isActive() || welt?.sys.isPaused()) welt.sichern();
     // sonst nur mitten im Spiel (nicht auf dem Titelbild oder bei «Wer spielt?», dort wurde evtl. gerade gelöscht)
-    else if (['Flug', 'Missionen', 'KapitelEnde', 'Geschichte', 'Abspann'].some((k) => spiel.scene.isActive(k))) sichere(spiel.registry);
+    else if (['Flug', 'Missionen', 'KapitelEnde', 'Geschichte', 'Abspann', 'Reise'].some((k) => spiel.scene.isActive(k))) sichere(spiel.registry);
   } catch (e) { /* egal – dann eben beim nächsten Mal */ }
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sichernBeimVerlassen(); });

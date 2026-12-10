@@ -876,6 +876,17 @@ const OBJEKTE = {
     teil(e, (t) => { rechteck(t, 1, 6, 24, 16, RAMPEN.holz); vieleck(t, [[0, 6], [13, 0], [26, 6]], ['#6a3a1e', '#8a4a26', '#b0643a']); });
     teil(e, (t) => { rechteck(t, 4, 9, 7, 8, RAMPEN.weiss); rechteck(t, 13, 10, 8, 9, RAMPEN.weiss); for (const [x, y] of [[5, 11], [5, 13], [14, 12], [14, 14], [14, 16]]) for (let i = 0; i < 4; i++) t.setze(x + i, y, '#8a8098'); t.setze(7, 9, '#d83a3a'); t.setze(17, 10, '#d83a3a'); });
   }),
+  reisekarte: () => mach(22, 24, (e) => { // Landkarte des Zwergenreichs auf einem Holzgestell
+    teil(e, (t) => { for (let y = 6; y < 24; y++) { t.setze(4 + (y - 6) * 0.15, y, RAMPEN.holz[0]); t.setze(17 - (y - 6) * 0.15, y, RAMPEN.holz[0]); t.setze(5 + (y - 6) * 0.15, y, RAMPEN.holz[1]); t.setze(16 - (y - 6) * 0.15, y, RAMPEN.holz[1]); } });
+    teil(e, (t) => {
+      rechteck(t, 1, 2, 20, 14, RAMPEN.beige);
+      ellipse(t, 13, 10, 4, 2.5, R.wasser);
+      vieleck(t, [[3, 8], [6, 3], [9, 8]], ['#5c5864', '#8a8494', '#ffffff']);
+      for (const [x, y] of [[4, 12], [7, 13], [16, 5], [18, 6]]) t.setze(x, y, '#3f8a44');
+      for (const [x, y] of [[6, 9], [8, 10], [10, 11], [12, 12]]) t.setze(x, y, '#8a2a3c');
+      t.setze(17, 12, '#d83a3a'); t.setze(18, 13, '#d83a3a'); t.setze(18, 12, '#d83a3a'); t.setze(17, 13, '#d83a3a');
+    });
+  }),
   kleiderkiste: () => mach(20, 18, (e) => {
     teil(e, (t) => { rechteck(t, 2, 6, 16, 11, ['#6a2a1e', '#8a3a26', '#b0543a'], { rund: 1 }); for (let x = 2; x < 18; x++) t.setze(x, 9, RAMPEN.gold[1]); t.setze(10, 11, RAMPEN.gold[2]); });
     teil(e, (t) => { vieleck(t, [[4, 6], [9, 2], [13, 3], [9, 7]], R.stoffRot); });
