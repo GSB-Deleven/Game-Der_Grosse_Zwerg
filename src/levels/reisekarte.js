@@ -25,7 +25,7 @@ export const ORTE = {
   trollbruecke: { name: 'Die Trollbrücke', hin: 'Auf zur Trollbrücke!', x: 150, y: 120, karten: ['trollbruecke'], mission: 'troll' },
   schlossgarten: { name: 'Der Schlossgarten', hin: 'Auf in den Schlossgarten!', x: 128, y: 30, karten: ['schlosskueche'], mission: 'kuchen' },
   winterdorf: { name: 'Das Bergdorf im Schnee', hin: 'Hinauf ins Bergdorf im Schnee!', x: 166, y: 38, karten: ['winterdorf'], mission: 'winter' },
-  glockenwiese: { name: 'Die Glockenwiese', hin: 'Auf zur Glockenwiese!', x: 72, y: 20, karten: ['glockenwiese'], mission: 'glocken' },
+  glockenwiese: { name: 'Die Glockenwiese', hin: 'Auf zur Glockenwiese!', x: 148, y: 74, karten: ['glockenwiese'], mission: 'glocken' },
   herbstwald: { name: 'Der Herbstwald', hin: 'Hinein in den Herbstwald!', x: 96, y: 124, karten: ['herbstwald'], mission: 'wuschel' },
 };
 
@@ -46,7 +46,7 @@ export const WEGE = [
   ['see', 'trollbruecke', [132, 118]],
   ['schloss', 'schlossgarten'],
   ['berg', 'winterdorf', [184, 44]],
-  ['dorf', 'glockenwiese', [58, 22]],
+  ['markt', 'glockenwiese'],
   ['weide', 'herbstwald', [84, 126]],
 ];
 

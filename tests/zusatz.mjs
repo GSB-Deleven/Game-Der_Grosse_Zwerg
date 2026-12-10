@@ -4,6 +4,7 @@
 //   SPIEL_URL=http://localhost:4173/Game-Der_Grosse_Zwerg/ node tests/zusatz.mjs
 import { chromium } from 'playwright';
 import fs from 'node:fs';
+import { MISSIONEN } from '../src/levels/missionen.js';
 
 const BASIS = process.env.SPIEL_URL || 'http://localhost:5173/Game-Der_Grosse_Zwerg/';
 const BILDER = process.env.BILDER || 'test-bilder';
@@ -11,7 +12,7 @@ fs.mkdirSync(BILDER, { recursive: true });
 const pruefe = (ok, text) => { console.log(`${ok ? '✔' : '✘'} ${text}`); if (!ok) process.exitCode = 1; };
 
 // Alle Missionen schon geschafft: sonst zeigt der Pfeil zuerst zum Missionsbrett (neue Missionen gehen vor)
-const ALLE_MISSIONEN = ['damm', 'post', 'schafe', 'nebel', 'muehle', 'troll', 'kuchen', 'winter'];
+const ALLE_MISSIONEN = MISSIONEN.map((m) => m.id);
 const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const fehler = [];
