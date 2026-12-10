@@ -88,9 +88,12 @@ Stehende Regel von David (2026-11-15), gilt in allen Projekten, Repos und Anleit
 
 - Spieltest (10.12.2026): Randpfeil weicht Pause-Knopf, Steuerkreuz, Helfen-Knopf und Herzen aus (`istUiBereich`).
   Tippen auf eine Figur neben einer Haustür führt nicht mehr ungewollt ins Haus (`sucheWeg` meidet fremde Türen).
+- Ehrengarde-Ausbau (10.12.2026, Branch `claude/project-thread-pm4lja`): 8 Missionen, Freischalten nacheinander
+  (`missionFrei()` in missionen.js, Brett mit Schlössern), Hof beim Zuhause (`HOF`, `stand.hof`, `zuhause.js` → `hof`),
+  Haus-Stufe 3 (Turm). Neue Karten: weide, nebelwald, muehle, trollbruecke, schlosskueche, winterdorf. Troll in
+  `drache.js` (`baueTroll`), Schafe als Tier-Variante der Hühner (`tier: 'schaf'`). Vorschau: `galerie.html?nur=garde`.
 
 ## Offene Ideen
-- Issue #20: weitere Missionen (Mühle nach Sturm reparieren, Troll mit Zahnweh, Nebel im Wald/Laternen,
-  Geburtstagskuchen der Königin, Winterfest), Zubehör für Füürio (Sattel, Halstuch), Steinhaus-Belohnung.
+- Issue #20: noch mehr Missionen, Zubehör für Füürio (Sattel, Halstuch).
 - Issue #11: echte Stimmen statt Plappern.
 - Issue-Vorlage «Neue Mission» (`.github/ISSUE_TEMPLATE/mission.yml`).

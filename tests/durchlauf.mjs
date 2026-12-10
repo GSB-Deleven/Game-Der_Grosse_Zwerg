@@ -84,7 +84,7 @@ while (Date.now() - start < 60 * 60 * 1000) {
     const gewaehlt = await page.evaluate(() => {
       const m = window.spiel.scene.getScene('Missionen');
       const erledigt = window.spiel.registry.get('stand').missionen || [];
-      const i = m.karten.findIndex((k) => k.m && !erledigt.includes(k.m.id));
+      const i = m.karten.findIndex((k) => k.m && !k.gesperrt && !erledigt.includes(k.m.id));
       if (i < 0) return null;
       m.waehle(i); m.los();
       return m.karten[i].m.id;

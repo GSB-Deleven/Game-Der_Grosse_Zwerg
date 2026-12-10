@@ -10,7 +10,7 @@ import { spieleMusik, ducken } from '../systeme/musik.js';
 import { sichere } from '../systeme/speichern.js';
 import { GEGENSTAENDE, WEGWEISER } from '../texte/de.js';
 import { beiGroesse } from '../systeme/bildschirm.js';
-import { MISSIONEN, KLEIDER, belohnungVon } from '../levels/missionen.js';
+import { MISSIONEN, KLEIDER, HOF, belohnungVon } from '../levels/missionen.js';
 import { schliesseMissionAb } from '../systeme/missionen.js';
 
 const TEMPO = 84;          // Lauftempo (Pixel pro Sekunde)
@@ -73,6 +73,7 @@ export class Welt extends Phaser.Scene {
     this.ausloeserFelder = [];
     this.zeilen = this.karte.karte.map((z) => z);
     this.zuhauseBild = null;
+    this.wendeHofAn();
     this.wendeFortschrittAn();
     this.baueKarte();
     this.erzeugeHeld();
@@ -145,12 +146,26 @@ export class Welt extends Phaser.Scene {
     this.zeilen[y] = z.slice(0, x) + c + z.slice(x + 1);
   }
 
+  // Zuhause: verdiente Dinge auf dem Hof aufstellen (Garten, Laternen, Nest …, siehe karte.hof)
+  wendeHofAn() {
+    for (const [name, felder] of Object.entries(this.karte.hof || {})) {
+      if (!(this.stand.hof || []).includes(name)) continue;
+      for (const [x, y, c] of felder) this.setzeZeichen(x, y, c);
+    }
+  }
+
+  // Bauaufgabe: welches Zeichen in Stufe i gebaut wird (zu kann ein Zeichen oder eine Liste pro Stufe sein)
+  bauZeichen(daten, i) {
+    const zu = [].concat(daten.baustelle.zu);
+    return zu[Math.min(i, zu.length - 1)];
+  }
+
   // Bereits gebaute Teile von Bauaufgaben (Trittsteine, Brücke …) wieder einsetzen
   wendeFortschrittAn() {
     for (const [buchstabe, f] of Object.entries(this.karte.figuren || {})) {
       if (!f.baustelle) continue;
       const n = this.stand.fortschritt[`${this.kartenName}:${buchstabe}`] || 0;
-      for (let i = 0; i < n; i++) for (const [x, y] of this.bauFelder(f, i)) this.setzeZeichen(x, y, f.baustelle.zu);
+      for (let i = 0; i < n; i++) for (const [x, y] of this.bauFelder(f, i)) this.setzeZeichen(x, y, this.bauZeichen(f, i));
     }
   }
 
@@ -261,8 +276,8 @@ export class Welt extends Phaser.Scene {
   erzeugeObjekt(eintrag, x, y, neu = false) {
     if (eintrag.objekt === 'zuhause') {
       // Das Zuhause: Bild je nach Ausbaustufe, ab der Holzhütte raucht der Kamin
-      const stufe = Math.min(this.stand.haus || 0, 2);
-      eintrag = { ...eintrag, objekt: `zuhause${stufe}`, rauch: [null, [36, -46], [37, -40]][stufe], licht: stufe === 2 ? [[11, -18], [38, -18]] : undefined };
+      const stufe = Math.min(this.stand.haus || 0, 3);
+      eintrag = { ...eintrag, objekt: `zuhause${stufe}`, rauch: [null, [36, -46], [37, -40], [45, -40]][stufe], licht: stufe >= 2 ? [[11 + (stufe === 3 ? 8 : 0), -18], [38 + (stufe === 3 ? 8 : 0), -18]] : undefined };
     }
     const b = eintrag.breite || 1, h = eintrag.hoehe || 1;
     const px = x * KACHEL + (b * KACHEL) / 2;
@@ -346,9 +361,10 @@ export class Welt extends Phaser.Scene {
       // Bauaufgabe: ein Schild mit Bild zeigt, was fehlt
       ding.baustelle = true;
       ding.bild = this.add.image(px, py + 1, `obj_${daten.baustelle.schild || 'schild'}`).setOrigin(0.5, 1).setDepth(py);
-      ding.icon = this.add.image(px, py - 14, daten.wunsch).setScale(0.6).setDepth(py + 1);
+      ding.icon = this.add.image(px, py - 14, daten.wunsch).setScale(0.6).setDepth(py + 1).setVisible(daten.baustelle.icon !== false);
       ding.vorsilbe = null;
       if (this.istErfuellt(id)) { ding.bild.setVisible(false); ding.icon.setVisible(false); ding.fertig = true; }
+      else if (daten.baustelle.icon === false) ding.icon.setAlpha(0);
       else this.setzeFest(x, y, true);
     } else {
       const masse = figurMasse(daten.aussehen);
@@ -394,7 +410,7 @@ export class Welt extends Phaser.Scene {
     if (!d.wunsch || this.istErfuellt(ding.id)) return;
     const hoch = ding.baustelle ? ding.bild.height + 16 : ding.bild.height * (ding.masse?.fussY || 1) + 8;
     const c = this.add.container(ding.bild.x, ding.bild.y - hoch).setDepth(90000);
-    const icon = WUNSCH_BILD[d.wunsch] || d.wunsch;
+    const icon = d.bild || WUNSCH_BILD[d.wunsch] || d.wunsch;
     c.add(this.add.image(0, 0, 'blase').setScale(0.8));
     c.add(this.add.image(0, -1.5, icon).setScale(0.65));
     if (d.anzahl > 1) {
@@ -422,18 +438,19 @@ export class Welt extends Phaser.Scene {
     this.huehner = [];
     for (const [hx, hy] of leben.huehner || []) {
       const s = this.add.image(hx * KACHEL + 8, hy * KACHEL + 12, 'huhn0').setOrigin(0.5, 1).setDepth(hy * KACHEL + 12);
-      this.huehner.push({ s, ziel: null, warte: Math.random() * 2000, pickt: 0 });
+      this.huehner.push({ s, tier: 'huhn', ziel: null, warte: Math.random() * 2000, pickt: 0 });
     }
     // Ausgebüxte Hühner (Wunsch "huehner"): schon gefangene sitzen bei der Besitzerin
     for (const f of this.figuren) {
       const d = f.daten;
       if (d.wunsch !== 'huehner' || !d.ausreisser) continue;
       const gefangen = this.istErfuellt(f.id) ? d.anzahl : (this.stand.fortschritt[f.id] || 0);
+      const tier = d.tier || 'huhn';
       d.ausreisser.forEach(([hx, hy], i) => {
         const frei = i >= gefangen;
         const platz = frei ? { x: hx, y: hy } : this.platzBei(f);
-        const s = this.add.image(platz.x * KACHEL + 8, platz.y * KACHEL + 12, 'huhn0').setOrigin(0.5, 1).setDepth(platz.y * KACHEL + 12);
-        this.huehner.push({ s, ziel: null, warte: Math.random() * 2000, pickt: 0, frei, besitzer: f, geflohen: false });
+        const s = this.add.image(platz.x * KACHEL + 8, platz.y * KACHEL + 12, `${tier}0`).setOrigin(0.5, 1).setDepth(platz.y * KACHEL + 12);
+        this.huehner.push({ s, tier, ziel: null, warte: Math.random() * 2000, pickt: 0, frei, besitzer: f, geflohen: false });
       });
     }
     this.gluehwuermchen = [];
@@ -543,7 +560,7 @@ export class Welt extends Phaser.Scene {
         if (d < 1.5) { h.ziel = null; h.warte = 800 + Math.random() * 2500; }
         else {
           h.s.x += (dx / d) * 16 * dt; h.s.y += (dy / d) * 16 * dt;
-          h.s.setFlipX(dx < 0).setTexture(Math.floor(zeit / 120) % 2 ? 'huhn1' : 'huhn0');
+          h.s.setFlipX(dx < 0).setTexture(`${h.tier}${Math.floor(zeit / 120) % 2}`);
           h.s.setDepth(h.s.y);
         }
       } else if (h.warte <= 0) {
@@ -554,7 +571,7 @@ export class Welt extends Phaser.Scene {
           if (this.istFrei(tx, ty)) h.ziel = { x: nx, y: ny }; else h.warte = 300;
         }
       }
-      if (h.pickt > 0) { h.pickt -= delta; h.s.setTexture(Math.floor(zeit / 150) % 2 ? 'huhn2' : 'huhn0'); }
+      if (h.pickt > 0) { h.pickt -= delta; h.s.setTexture(Math.floor(zeit / 150) % 2 ? `${h.tier}2` : `${h.tier}0`); }
     }
     if (this.wolken) {
       for (const w of this.wolken) {
@@ -572,19 +589,19 @@ export class Welt extends Phaser.Scene {
 
   // Der Grosse Zwerg erreicht ein ausgebüxtes Huhn: beim ersten Mal flattert es davon, dann ist es gefangen
   fangeHuhn(h) {
-    spiele('gack');
+    spiele(h.tier === 'schaf' ? 'maeh' : 'gack');
     h.fliegt = true;
     h.ziel = null;
     // im Bogen hüpfen/flattern
     const hopser = (x, y, dauer, fertig) => {
       const x0 = h.s.x, y0 = h.s.y, hoehe = dauer / 25;
-      h.s.setFlipX(x < x0).setTexture('huhn1');
+      h.s.setFlipX(x < x0).setTexture(`${h.tier}1`);
       this.tweens.addCounter({
         from: 0, to: 1, duration: dauer, onComplete: fertig,
         onUpdate: (tw) => {
           const t = tw.getValue();
           h.s.setPosition(x0 + (x - x0) * t, y0 + (y - y0) * t - Math.sin(t * Math.PI) * hoehe).setDepth(y0 + (y - y0) * t);
-          h.s.setTexture(Math.floor(t * 8) % 2 ? 'huhn1' : 'huhn0');
+          h.s.setTexture(`${h.tier}${Math.floor(t * 8) % 2}`);
         },
       });
     };
@@ -1308,7 +1325,7 @@ export class Welt extends Phaser.Scene {
       this.heldPoseBis = this.time.now + 400;
       spiele('kling');
       this.cameras.main.shake(120, 0.002);
-      this.verwandle(this.bauFelder(d, n - 1), d.baustelle.zu);
+      this.verwandle(this.bauFelder(d, n - 1), this.bauZeichen(d, n - 1));
       for (const [x, y] of this.bauFelder(d, n - 1)) this.konfetti(x * KACHEL + 8, y * KACHEL + 8, 12);
     }
     this.sichern();
@@ -1353,10 +1370,16 @@ export class Welt extends Phaser.Scene {
     if (!m) return;
     const b = belohnungVon(m);
     this.zwischenszene = true;
+    const hofFeld = m.belohnung.hof && this.karte.hof?.[m.belohnung.hof]?.[0];
     if (m.belohnung.haus !== undefined && this.zuhauseBild) {
       this.cameras.main.pan(this.zuhauseBild.x, this.zuhauseBild.y - 20, 900, 'Sine.easeInOut');
       await new Promise((r) => setTimeout(r, 1000));
       this.konfetti(this.zuhauseBild.x, this.zuhauseBild.y - 30, 60);
+    } else if (hofFeld) {
+      const hx = hofFeld[0] * KACHEL + 8, hy = hofFeld[1] * KACHEL;
+      this.cameras.main.pan(hx, hy, 900, 'Sine.easeInOut');
+      await new Promise((r) => setTimeout(r, 1000));
+      this.konfetti(hx, hy, 60);
     } else {
       this.konfetti(this.held.x, this.held.y - 30, 60);
     }
@@ -1472,7 +1495,7 @@ export class Welt extends Phaser.Scene {
     if (figur.baustelle) {
       figur.fertig = true;
       this.tweens.add({ targets: [figur.bild, figur.icon], alpha: 0, y: '-=8', duration: 500, onComplete: () => { figur.bild.setVisible(false); figur.icon.setVisible(false); } });
-      this.setzeFest(figur.feld.x, figur.feld.y, false);
+      this.setzeFest(figur.feld.x, figur.feld.y, !!LEGENDE[this.zeichen(figur.feld.x, figur.feld.y)]?.fest);
     } else {
       const y0 = figur.bild.y;
       this.tweens.add({ targets: figur.bild, y: y0 - 6, duration: 170, yoyo: true, repeat: 3, ease: 'Quad.easeOut' });
@@ -1853,9 +1876,9 @@ export class Welt extends Phaser.Scene {
   // Welches Bild neben den Randpfeil kommt: was man dort findet oder wer dort etwas braucht
   pfeilBildFuer(ziel, zeit) {
     let bild = null;
-    if (ziel.huhn) bild = Math.floor(zeit / 200) % 2 ? 'huhn1' : 'huhn0';
+    if (ziel.huhn) bild = `${ziel.huhn.tier}${Math.floor(zeit / 200) % 2}`;
     else if (ziel.ding?.typ === 'quelle' && ziel.ding.gibt) bild = ziel.ding.gibt;
-    else if (ziel.ding) { const w = this.wunschVon(ziel.ding).wunsch; if (w) bild = WUNSCH_BILD[w] || w; }
+    else if (ziel.ding) { const d = this.wunschVon(ziel.ding); if (d.wunsch) bild = d.bild || WUNSCH_BILD[d.wunsch] || d.wunsch; }
     return bild && this.textures.exists(bild) ? bild : null;
   }
 

@@ -1,6 +1,6 @@
 // WELT-GRAFIK: Boden mit weichen Übergängen, Gebäude, Deko und kleine Tiere.
 // Alles wird im Code gemalt (keine Bilddateien nötig), im selben SNES-Stil wie die Figuren.
-import { Ebene, ellipse, rechteck, vieleck, teil, RAMPEN, UMRISS, baueFigur, alsTextur, stufe } from './figuren-baukasten.js';
+import { Ebene, ellipse, rechteck, vieleck, teil, horn, RAMPEN, UMRISS, baueFigur, alsTextur, stufe } from './figuren-baukasten.js';
 
 const K = 16; // Kachelgrösse
 
@@ -546,6 +546,52 @@ function teddy(t, cx, cy) {
 // ---------------------------------------------------------------------------
 function mach(b, h, malen) { const e = new Ebene(b, h); malen(e); return e; }
 
+
+// --- Hilfen für die Ehrengarde-Bilder
+const SCHNEE = ['#9ab0d0', '#d8e6f6', '#ffffff'];
+// Ein Bild in ein anderes kopieren (versetzt um dx, dy)
+function kopiere(q, z, dx, dy) {
+  for (let y = 0; y < q.h; y++) for (let x = 0; x < q.b; x++) {
+    const i = (y * q.b + x) * 4;
+    if (!q.d[i + 3]) continue;
+    const zx = x + dx, zy = y + dy;
+    if (zx < 0 || zy < 0 || zx >= z.b || zy >= z.h) continue;
+    const j = (zy * z.b + zx) * 4;
+    z.d[j] = q.d[i]; z.d[j + 1] = q.d[i + 1]; z.d[j + 2] = q.d[i + 2]; z.d[j + 3] = 255;
+  }
+}
+// Schnee auf alles, was oben frei ist (2 Pixel dick)
+function beschneie(e) {
+  const oben = [];
+  for (let y = 1; y < e.h; y++) for (let x = 0; x < e.b; x++) if (e.voll(x, y) && !e.voll(x, y - 1)) oben.push([x, y]);
+  for (const [x, y] of oben) { e.setze(x, y, SCHNEE[2]); if (e.voll(x, y + 1)) e.setze(x, y + 1, SCHNEE[1]); }
+  return e;
+}
+// Windmühle 48 x 72: runder Steinturm, Holzdach, vier Flügel (kaputt: zwei abgebrochen, einer hängt)
+function muehle(kaputt) {
+  const e = new Ebene(48, 72);
+  teil(e, (t) => { vieleck(t, [[14, 30], [34, 30], [38, 71], [10, 71]], R.mauer); mauerwerk(t, R.mauer, 10, 30, 38, 71, { hoehe: 5, breite: 7 }); });
+  teil(e, (t) => { rechteck(t, 20, 56, 8, 15, RAMPEN.holz, { rund: 2 }); bretter(t, RAMPEN.holz, 20, 56, 27, 70, { senkrecht: true, breite: 3 }); rechteck(t, 21, 40, 6, 6, ['#e0a030', '#f2c94c', '#fff0a0'], { rund: 1 }); });
+  teil(e, (t) => { ellipse(t, 24, 30, 12, 9, R.dachHolz, { nurOben: 30 }); rechteck(t, 11, 28, 26, 4, R.dachHolz); });
+  const fluegel = kaputt ? [[-0.6, 1], [2.3, 0.45]] : [[0.78, 1], [2.35, 1], [3.92, 1], [5.5, 1]];
+  for (const [w, laenge] of fluegel) {
+    teil(e, (t) => {
+      const cx = 24, cy = 24, l = 22 * laenge;
+      const dx = Math.cos(w), dy = Math.sin(w), nx = -dy, ny = dx;
+      for (let i = 2; i < l; i += 0.5) { t.setze(cx + dx * i, cy + dy * i, RAMPEN.holz[0]); t.setze(cx + dx * i + nx, cy + dy * i + ny, RAMPEN.holz[1]); }
+      for (let i = 7; i < l; i += 0.5) for (let s = 2; s < 6; s++) {
+        const gitter = Math.round(i) % 3 === 0 || s === 5;
+        t.setze(cx + dx * i + nx * s, cy + dy * i + ny * s, gitter ? RAMPEN.holz[1] : RAMPEN.beige[2]);
+      }
+    });
+  }
+  if (kaputt) { // abgebrochenes Brett am Boden
+    teil(e, (t) => { vieleck(t, [[2, 66], [16, 62], [17, 65], [3, 69]], RAMPEN.holz); vieleck(t, [[33, 68], [46, 64], [47, 67], [34, 71]], RAMPEN.holz); });
+  }
+  teil(e, (t) => ellipse(t, 24, 24, 3, 3, RAMPEN.stahl));
+  return e;
+}
+
 const OBJEKTE = {
   // Zwergenhaus 48 x 56: Steinmauern, Schieferdach, Kamin, Rundbogentür, Fenster mit Licht
   haus: () => mach(48, 58, (e) => {
@@ -943,6 +989,87 @@ const OBJEKTE = {
     teil(e, (t) => { rechteck(t, 3, 4, 4, 29, RAMPEN.holz); rechteck(t, 9, 4, 4, 29, RAMPEN.holz); bretter(t, RAMPEN.holz, 3, 4, 12, 32, { senkrecht: true, breite: 6 }); });
     teil(e, (t) => { rechteck(t, 0, 1, 16, 5, RAMPEN.holz, { licht: 0.4 }); bretter(t, RAMPEN.holz, 0, 1, 15, 5, { breite: 5 }); });
   }),
+  // --- Ehrengarde: Hof beim Zuhause und neue Missionen (Dez. 2026)
+  zuhause3: () => { // Steinhaus mit Turm (Turm links, Haus wie zuhause2)
+    const e = new Ebene(64, 76);
+    teil(e, (t) => {
+      rechteck(t, 1, 24, 18, 50, R.mauer); mauerwerk(t, R.mauer, 1, 24, 18, 73, { hoehe: 5, breite: 6 });
+      for (let x = 0; x < 20; x += 5) rechteck(t, x, 19, 4, 6, R.mauer, { licht: 0.5 });
+      rechteck(t, 7, 36, 6, 9, ['#e0a030', '#f2c94c', '#fff0a0'], { rund: 2 });
+    });
+    teil(e, (t) => { vieleck(t, [[10, 2], [20, 20], [0, 20]], R.schiefer); ziegel(t, R.schiefer, 0, 4, 20, 20, { breite: 4 }); });
+    kopiere(OBJEKTE.zuhause2(), e, 16, 18);
+    return e;
+  },
+  gemuesebeet: () => mach(32, 18, (e) => { // Gemüsegarten: Rüebli und Salat in Erdreihen
+    teil(e, (t) => { rechteck(t, 1, 4, 30, 13, R.dachHolz, { rund: 1 }); rechteck(t, 3, 6, 26, 9, ['#3b2616', '#5e3e24', '#7e5a38']); });
+    for (const [x, y] of [[6, 8], [12, 8], [18, 8], [24, 8]]) teil(e, (t) => { vieleck(t, [[x - 1, y], [x + 1, y], [x, y + 3]], RAMPEN.orange); rechteck(t, x - 1, y - 3, 1, 3, R.blattHell); rechteck(t, x + 1, y - 3, 1, 3, R.blattHell); });
+    for (const x of [6, 13, 20, 26]) teil(e, (t) => { ellipse(t, x, 13, 2.8, 2.2, R.blattHell); });
+  }),
+  drachennest: () => mach(48, 24, (e) => { // weiches Heu-Nest mit rotem Kissen für Füürio
+    teil(e, (t) => { ellipse(t, 24, 15, 23, 8, R.heu); for (let i = 0; i < 40; i++) t.setze(2 + i * 1.1, 10 + (i * 7) % 10, R.heu[0]); });
+    teil(e, (t) => { ellipse(t, 24, 14, 15, 4.5, R.stoffRot, { licht: 0.4 }); });
+    teil(e, (t) => { for (const [x, y] of [[8, 9], [40, 9], [24, 7]]) ellipse(t, x, y, 3, 2, R.heu, { licht: 0.5 }); });
+  }),
+  muehle: () => muehle(false),
+  muehle_kaputt: () => muehle(true),
+  laterne_aus: () => { // Laterne ohne Licht (im Nebel)
+    const e = OBJEKTE.laterne();
+    teil(e, (t) => rechteck(t, 3, 4, 6, 6, ['#2a2a36', '#3e3e4e', '#5a5a6a']), { umriss: false });
+    return e;
+  },
+  bienenstock: () => mach(18, 22, (e) => { // Bienenkorb aus Stroh auf einem Pfosten
+    teil(e, (t) => rechteck(t, 7, 15, 4, 7, RAMPEN.holz));
+    teil(e, (t) => { ellipse(t, 9, 9, 8, 8, R.heu, { nurOben: 15 }); rechteck(t, 1, 9, 16, 7, R.heu); for (const y of [4, 7, 10, 13]) for (let x = 0; x < 18; x++) if (t.voll(x, y)) t.setze(x, y, R.heu[0]); ellipse(t, 9, 13, 2, 1.6, ['#1a1208', '#2a1e10', '#3a2a18']); });
+    const g = new Ebene(18, 22);
+    for (const [x, y] of [[2, 2], [15, 4], [13, 0]]) { g.setze(x, y, '#f2c94c'); g.setze(x + 1, y, UMRISS); }
+    g.aufmalen(e);
+  }),
+  feuerkessel: () => mach(22, 26, (e) => { // Lagerfeuer mit Teekessel (gibt Tee)
+    teil(e, (t) => { rechteck(t, 2, 4, 2, 21, RAMPEN.holz); rechteck(t, 18, 4, 2, 21, RAMPEN.holz); rechteck(t, 2, 3, 18, 2, RAMPEN.holz); });
+    teil(e, (t) => { ellipse(t, 11, 13, 6, 5, RAMPEN.stahl); rechteck(t, 15, 10, 4, 2, RAMPEN.stahl); rechteck(t, 10, 5, 2, 4, RAMPEN.stahl); });
+    teil(e, (t) => { for (const [x, y] of [[6, 23], [11, 24], [16, 23]]) ellipse(t, x, y, 4, 1.8, RAMPEN.holz); });
+  }),
+  mehlsack: () => mach(16, 20, (e) => {
+    teil(e, (t) => { ellipse(t, 8, 13, 7, 6.5, RAMPEN.beige); rechteck(t, 4, 3, 8, 8, RAMPEN.beige); rechteck(t, 5, 4, 6, 2, RAMPEN.holz); });
+    const g = new Ebene(16, 20);
+    for (const [x, y] of [[6, 12], [7, 11], [8, 12], [9, 11], [10, 12]]) g.setze(x, y, '#7a6a50');
+    g.aufmalen(e);
+  }),
+  eierkorb: () => mach(20, 16, (e) => {
+    teil(e, (t) => { for (const [x, y] of [[6, 6], [10, 5], [14, 6], [8, 8], [12, 8]]) ellipse(t, x, y, 2.6, 3.2, RAMPEN.beige, { licht: 0.6 }); });
+    teil(e, (t) => { ellipse(t, 10, 11, 9, 4.5, RAMPEN.holz); bretter(t, RAMPEN.holz, 1, 8, 18, 15, { senkrecht: true, breite: 3 }); });
+  }),
+  schneehaufen: () => mach(22, 14, (e) => {
+    teil(e, (t) => { ellipse(t, 11, 9, 10, 5, SCHNEE); ellipse(t, 7, 7, 5, 3.5, SCHNEE, { licht: 0.5 }); ellipse(t, 15, 7, 4, 3, SCHNEE); });
+  }),
+  schnee1: () => mach(20, 18, (e) => teil(e, (t) => ellipse(t, 10, 9.5, 9, 8, SCHNEE))),     // Schneezwerg: Bauch
+  schnee2: () => mach(16, 16, (e) => teil(e, (t) => ellipse(t, 8, 9, 6.5, 6.5, SCHNEE))),    // Schneezwerg: Brust
+  schnee3: () => mach(22, 24, (e) => { // Schneezwerg: Kopf mit Hörnerhelm und Rüebli-Nase
+    teil(e, (t) => ellipse(t, 11, 17, 6, 6, SCHNEE));
+    teil(e, (t) => { horn(t, [[5, 9, 1.8], [3, 6, 1.4], [2, 3, 1]], RAMPEN.horn); horn(t, [[17, 9, 1.8], [19, 6, 1.4], [20, 3, 1]], RAMPEN.horn); });
+    teil(e, (t) => { ellipse(t, 11, 12, 6.5, 4.5, RAMPEN.stahl, { nurOben: 12 }); rechteck(t, 4, 12, 15, 2, RAMPEN.gold); });
+    const g = new Ebene(22, 24);
+    g.setze(9, 16, UMRISS); g.setze(13, 16, UMRISS); g.setze(11, 18, '#f08a2c'); g.setze(12, 18, '#f08a2c'); g.setze(13, 19, '#c86a1c');
+    for (const x of [9, 10, 11, 12, 13]) g.setze(x, 21, '#4a3a30');
+    g.aufmalen(e);
+  }),
+  schneetanne: () => beschneie(OBJEKTE.tanne()),
+  schneefels: () => beschneie(OBJEKTE.fels()),
+  kuchen: () => mach(32, 40, (e) => { // der grösste Kuchen der Welt (drei Stockwerke)
+    teil(e, (t) => ellipse(t, 16, 36, 15, 3.5, RAMPEN.weiss));
+    for (const [y, b, h] of [[25, 26, 10], [16, 20, 9], [8, 14, 8]]) {
+      teil(e, (t) => { rechteck(t, 16 - b / 2, y, b, h, R.brot); rechteck(t, 16 - b / 2, y, b, 3, RAMPEN.weiss); for (let x = 16 - b / 2; x < 16 + b / 2; x += 3) t.setze(x, y + 3, RAMPEN.weiss[2]); });
+    }
+    teil(e, (t) => { rechteck(t, 15, 1, 2, 7, RAMPEN.rosa); });
+    teil(e, (t) => { vieleck(t, [[16, -2 + 2], [18, 2], [16, 3], [14, 2]], ['#d9401e', '#ff9d2e', '#ffe066']); }, { umriss: false });
+    const g = new Ebene(32, 40);
+    for (const [x, y] of [[6, 29], [12, 30], [20, 29], [26, 30], [9, 19], [16, 20], [23, 19], [12, 11], [20, 11]]) { g.setze(x, y, '#e8303a'); g.setze(x + 1, y, '#ff7a80'); }
+    g.aufmalen(e);
+  }),
+  schafgatter: () => mach(16, 16, (e) => { // offenes Gatter
+    teil(e, (t) => { rechteck(t, 1, 3, 3, 13, RAMPEN.holz); rechteck(t, 12, 3, 3, 13, RAMPEN.holz); rechteck(t, 4, 6, 8, 2, RAMPEN.holz); rechteck(t, 4, 11, 8, 2, RAMPEN.holz); });
+  }),
   tuer: () => mach(16, 16, (e) => {
     teil(e, (t) => {
       rechteck(t, 2, 4, 12, 12, RAMPEN.holz);
@@ -1081,6 +1208,28 @@ function kleinteile() {
   });
   t.kristall = mach(16, 16, (e) => teil(e, (x) => { vieleck(x, [[8, 1], [12, 7], [8, 15], [4, 7]], ['#6a3aa8', '#a070e0', '#e0c8ff']); x.setze(7, 5, '#ffffff'); x.setze(7, 6, '#f0e4ff'); }));
   t.ausruf = mach(16, 16, (e) => teil(e, (x) => { rechteck(x, 6, 1, 4, 9, R.stoffRot, { rund: 1 }); ellipse(x, 8, 13, 2, 2, R.stoffRot); }));
+  // Ehrengarde-Missionen: Schafe, Honig, Mehl, Ei, Schneeball
+  for (let i = 0; i < 3; i++) {
+    t[`schaf${i}`] = mach(16, 14, (e) => {
+      const frisst = i === 2, schritt = i === 1;
+      teil(e, (x) => { for (const [bx, d] of [[4, 0], [7, schritt ? 1 : 0], [10, 0], [12, schritt ? -1 : 0]]) rechteck(x, bx + d, 9, 1, 4, ['#1e1a22', '#2e2834', '#443c4a']); });
+      teil(e, (x) => { for (const [bx, by, r] of [[5, 6, 3.4], [9, 5, 3.6], [12, 7, 3], [7, 8, 3.2], [10, 8.5, 3]]) ellipse(x, bx, by, r, r * 0.9, SCHNEE); });
+      teil(e, (x) => { const kx = frisst ? 2.5 : 2, ky = frisst ? 9 : 5; ellipse(x, kx, ky, 2.4, 2.8, ['#1e1a22', '#2e2834', '#4a4250']); x.setze(kx + 2, ky - 2, '#2e2834'); });
+      const g = new Ebene(16, 14);
+      const ky = frisst ? 9 : 5; g.setze(1, ky - 1, '#ffffff'); g.setze(3, ky - 1, '#ffffff');
+      g.aufmalen(e);
+    });
+  }
+  t.honig = mach(16, 16, (e) => teil(e, (x) => {
+    rechteck(x, 3, 5, 10, 10, ['#b86a10', '#f0a020', '#ffd870'], { rund: 2 }); rechteck(x, 3, 3, 10, 3, R.stoffRot); rechteck(x, 5, 8, 6, 4, RAMPEN.weiss);
+    for (const px of [6, 7, 8, 9]) x.setze(px, 10, '#c88010');
+  }));
+  t.mehl = mach(16, 16, (e) => {
+    teil(e, (x) => { ellipse(x, 8, 10, 6, 5.5, RAMPEN.beige); rechteck(x, 5, 2, 6, 5, RAMPEN.beige); rechteck(x, 5, 4, 6, 1, RAMPEN.holz); });
+    const g = new Ebene(16, 16); for (const [px, py] of [[6, 10], [7, 9], [8, 10], [9, 9], [10, 10]]) g.setze(px, py, '#7a6a50'); g.aufmalen(e);
+  });
+  t.ei = mach(16, 16, (e) => teil(e, (x) => { ellipse(x, 8, 9, 5, 6.2, ['#c8a878', '#f4e4c8', '#fffaf0']); x.setze(6, 6, '#ffffff'); }));
+  t.schneeball = mach(16, 16, (e) => teil(e, (x) => { ellipse(x, 8, 9, 6, 6, SCHNEE); x.setze(6, 6, '#ffffff'); x.setze(10, 11, '#b8c8e0'); }));
   return t;
 }
 

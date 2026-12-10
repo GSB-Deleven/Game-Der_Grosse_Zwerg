@@ -199,11 +199,21 @@ Nach dem Abspann wählt man Missionen am Missionsbrett. So kommt eine neue dazu:
    steht `{ missionFertig: 'meine-id' }`: Dann geht es nach Hause, und die Belohnung wird gezeigt.
    Praktisch dafür: `{ verwandle: { von: 'Ç', zu: '.' } }` wandelt alle Kacheln mit einem Zeichen um (z. B. Wasser weg).
 2. In `src/levels/index.js` bei `KARTEN` und bei `KAPITEL[6].karten` eintragen.
-3. In `src/levels/missionen.js` unter `MISSIONEN` eintragen: `titel`, `text` (wird vorgelesen), `bild`, `karte`,
-   `belohnung: { haus: 2 }` (nächste Ausbaustufe, siehe `HAUS`) oder `belohnung: { kleid: 'name' }` (siehe `KLEIDER`).
+3. In `src/levels/missionen.js` unter `MISSIONEN` **hinten** anhängen (Reihenfolge = Freischalt-Reihenfolge, IDs nie ändern):
+   `titel`, `text` (wird vorgelesen), `bild`, `karte`, und eine Belohnung: `{ haus: 3 }` (Ausbaustufe, siehe `HAUS`),
+   `{ hof: 'garten' }` (Ding auf dem Hof, siehe `HOF`) oder `{ kleid: 'name' }` (siehe `KLEIDER`).
+   Freischalten passiert von selbst: Eine Mission ist offen, wenn höchstens eine frühere noch nicht geschafft ist.
    Eine Flug-Mission geht mit `szene: 'Flug', daten: { mission: 'id' }` (siehe `POST` in `src/scenes/Flug.js`).
 4. Neue Kleider: in `KLEIDER` Farben aus `RAMPEN` angeben (z. B. `{ tunika: 'gruen', helm: 'gold' }`).
-   Neue Ausbaustufe: Bild `zuhauseN` in `src/grafik/welt-grafik.js` malen und bei `HAUS` eintragen.
+   Neue Ausbaustufe: Bild `zuhauseN` in `src/grafik/welt-grafik.js` malen und bei `HAUS` eintragen
+   (in `Welt.js` bei `erzeugeObjekt` die höchste Stufe anpassen).
+   Neues Hof-Ding: Objekt malen, Zeichen in `legende.js`, bei `HOF` eintragen und in `zuhause.js` unter `hof`
+   die Felder angeben (`[x, y, 'Zeichen']`, nur auf freiem Gras; `npm run pruefen` kontrolliert das).
+   Nützliche Bausteine aus den Missionen: Tiere einfangen mit `wunsch: 'huehner', tier: 'schaf'` (Bilder `schaf0..2`),
+   Bauaufgabe mit mehreren Bildern `zu: ['α', 'υ', 'Ω']` (Schneezwerg), Bauaufgabe ohne Bauteile `baue: [[], [], []]`
+   (Mühle, das Ganze wird am Schluss mit `verwandle` getauscht), Laterne anzünden mit `schild: 'laterne_aus', zu: '!', icon: false`,
+   Troll als grosse Figur `aussehen: 'troll', zustand: 'weh'` (am Schluss `{ zustand: ['g', 'froh'] }`).
+   Vorschau aller Ehrengarde-Bilder: `galerie.html?nur=garde`.
 5. `KAPITEL=6 node tests/durchlauf.mjs` spielt alle Missionen automatisch durch.
 
 ## 9. Ausprobieren

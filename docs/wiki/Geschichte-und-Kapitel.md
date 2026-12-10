@@ -49,13 +49,21 @@ Abspann: «Spielidee und Wünsche: Liv».
 ## Kapitel 6 – Die Ehrengarde (hört nie auf)
 Nach dem Abspann geht es weiter: Der Grosse Zwerg und Füürio wohnen zusammen gleich neben dem Schloss.
 Am Anfang ist ihr **Zuhause** nur ein Zelt. Am **Missionsbrett** wählt man eine Mission (Bildkarten, werden vorgelesen).
-Jede Mission bringt eine **Belohnung**: Das Zuhause wird grösser (Zelt → Holzhütte → Steinhaus) oder es gibt neue Kleider
+Jede Mission bringt eine **Belohnung**: Das Zuhause wird grösser (Zelt → Holzhütte → Steinhaus → Haus mit Turm), auf dem Hof
+kommt etwas dazu (Gemüsegarten, Laternen, Nest für Füürio) oder es gibt neue Kleider
 (in der **roten Kiste** kann man sich umziehen). Geschaffte Missionen haben einen Haken und lassen sich nochmals spielen.
+Missionen werden **nacheinander frei**: Es sind immer zwei offen, die übrigen zeigen ein Schloss.
 Vom Zuhause führt links ein Weg zurück in die **Zwergenfeste** – mit den Häusern und der Mine.
 
 | Mission | Was passiert | Belohnung |
 |---|---|---|
 | Der Staudamm | Der Fluss ist über die Ufer getreten. Füürio hat Baumstämme geholt, der Grosse Zwerg schichtet 3 davon zum Damm auf – das Wasser geht zurück. | Holzhütte |
 | Post mit Füürio | Die Brieftauben haben Schnupfen: mit Füürio durchs Reich fliegen und Briefe einsammeln. | Rüstung der Garde (goldener Helm) |
+| Wo sind die Schafe? | Das Gatter stand offen: 4 Schafe von Hirtin Wolla einfangen (wie Oma Runas Hühner), dazu Heu fürs Lämmchen. | Gemüsegarten beim Zuhause |
+| Nebel im Wald | Dunkler Nebelwald: mit Feuer von der Feuerschale 3 Laternen anzünden, Händler Balin Mut machen, sein Pony füttern. | Laternen am Weg |
+| Die kaputte Mühle | Nach dem Sturm: 3 Bretter für die Flügel, ein Seil für Müllerin Mara, Versteckis mit Hanno. Füürio pustet die Mühle an. | Steinhaus mit Fahne |
+| Der Troll mit Zahnweh | Troll Gromm bei der Brücke braucht Honig vom Bienenkorb und warmen Tee. Lotti traut sich erst nicht über die Brücke. | Nest für Füürio |
+| Kuchen für die Königin | Mehl, Eier und Beeren für den Hofkoch, Blumen in drei Farben für den Tisch. Am Schluss kommt die Königin. | Festgewand (lila mit Gold) |
+| Das Winterfest | Schneekugeln holen und einen Schneezwerg mit Hörnerhelm bauen, Tee für Opa Brumli, Versteckis im Schnee. | Haus mit Turm |
 
 Neue Missionen: siehe **Neues Level bauen** (Abschnitt «Neue Mission») oder ein Issue mit der Vorlage «Neue Mission» und **@claude**.

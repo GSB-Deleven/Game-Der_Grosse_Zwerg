@@ -73,7 +73,7 @@ Spiels ändert man über ein gut sichtbares Kästchen.
 
 ---
 
-## 5 · Häuser, Mine und Herzen — 04.10.2026 (heute)
+## 5 · Häuser, Mine und Herzen — 04.10.2026 
 
 Nach dem ersten Familientest: Drei Häuser in der Zwergenfeste kann man jetzt betreten, eingerichtet mit Bett,
 Herd, Kamin, Schrank, Wiege und Schaukelstuhl. Dort gibt es Aufgaben (Suppe kochen, Teddy suchen, Tee), und Bauer
@@ -90,16 +90,27 @@ bleibt bei neuen Versionen erhalten.
 
 ![Figuren 04.10.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/figuren.png)
 
+## 6 · Die Ehrengarde wächst — 10.12.2026
+
+Sechs neue Missionen: Schafe einfangen, Laternen im Nebelwald anzünden, die Mühle nach dem Sturm flicken,
+einem Troll mit Zahnweh helfen, einen Riesenkuchen für die Königin backen und im Schnee einen Schneezwerg
+mit Hörnerhelm bauen. Am Missionsbrett werden die Missionen nacheinander frei (Schloss), und das Zuhause
+wächst sichtbar: Gemüsegarten, Laternen, ein Nest für Füürio, Steinhaus und zuletzt ein Turm.
+
+| Missionsbrett | Zuhause mit Turm, Garten und Laternen |
+|---|---|
+| ![Missionsbrett 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionsbrett.png) | ![Zuhause 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/zuhause.png) |
+| **Kuchen für die Königin** | **Das Winterfest** |
+| ![Schlossgarten 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/schlossgarten.png) | ![Winterdorf 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/winterdorf.png) |
+
 ---
 
 ## 🔭 Wohin es geht
 
 - **Grafik:** Füürio und das Pony im neuen Look, Wasserlilien und Schilf am See, weiche Schatten von
   Bäumen und Häusern (siehe [Grafik-Roadmap](https://github.com/GSB-Deleven/Game-Der_Grosse_Zwerg/blob/main/docs/GRAFIK-ROADMAP.md)).
-- **Neue Missionen** ([Issue #20](https://github.com/GSB-Deleven/Game-Der_Grosse_Zwerg/issues/20)):
-  Mühle nach dem Sturm reparieren, ein Troll mit Zahnweh, Laternen gegen den Nebel im Wald,
-  ein Geburtstagskuchen für die Königin, das Winterfest.
-- **Zuhause:** das Steinhaus als Belohnung, Sattel und Halstuch für Füürio.
+- **Noch mehr Missionen** ([Issue #20](https://github.com/GSB-Deleven/Game-Der_Grosse_Zwerg/issues/20)),
+  Sattel und Halstuch für Füürio.
 - **Stimmen:** echte Stimmen statt Plappern ([Issue #11](https://github.com/GSB-Deleven/Game-Der_Grosse_Zwerg/issues/11)).
 
 ---

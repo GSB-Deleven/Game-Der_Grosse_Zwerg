@@ -62,6 +62,10 @@ export const GEGENSTAENDE = {
   teddy: { holen: 'Da ist ja der Teddy!' },
   tee: { holen: 'Ein heisser Tee. Vorsichtig tragen!' },
   kristall: { holen: 'Ein funkelnder Kristall!' },
+  honig: { holen: 'Ein Topf voll süssem Honig. Die Bienen teilen gern!' },
+  mehl: { holen: 'Ein Sack Mehl. Puh, der ist schwer!' },
+  ei: { holen: 'Ein frisches Ei. Ganz vorsichtig!' },
+  schneeball: { holen: 'Eine grosse Schneekugel!' },
 };
 
 // Wegweiser: jedes Mal ein anderes Ziel (und Mordor kommt immer wieder …)

@@ -89,6 +89,29 @@ export const LEGENDE = {
   'Ç': { boden: 'wasser', fest: true },                             // überflutete Wiese
   'Ŧ': { boden: 'wasser', objekt: 'dammstamm', flach: true, schatten: false }, // Damm aus Baumstämmen – begehbar
 
+  // Hof beim Zuhause (kommt mit Missionen dazu)
+  'γ': { fest: true, objekt: 'gemuesebeet', breite: 2 },
+  'ν': { fest: true, objekt: 'drachennest', breite: 3, flach: true },
+
+  // Neue Missionen der Ehrengarde (Dez. 2026)
+  'μ': { fest: true, objekt: 'muehle_kaputt', breite: 3, hoehe: 2 },  // kaputte Mühle
+  'Μ': { fest: true, objekt: 'muehle', breite: 3, hoehe: 2 },         // reparierte Mühle
+  'ι': { fest: true, objekt: 'laterne_aus' },                         // Laterne ohne Licht
+  'ε': { fest: true, objekt: 'bienenstock', gibt: 'honig' },
+  'ζ': { fest: true, objekt: 'feuerkessel', gibt: 'tee', flamme: [0, -4], licht: [[0, -6]], leuchtet: 40 },
+  'δ': { fest: true, objekt: 'mehlsack', gibt: 'mehl' },
+  'ο': { fest: true, objekt: 'eierkorb', gibt: 'ei' },
+  'ξ': { boden: 'schnee', fest: true, objekt: 'schneehaufen', gibt: 'schneeball' },
+  'α': { boden: 'schnee', fest: true, objekt: 'schnee1' },             // Schneezwerg: Bauch
+  'υ': { boden: 'schnee', fest: true, objekt: 'schnee2' },             // Schneezwerg: Brust
+  'Ω': { boden: 'schnee', fest: true, objekt: 'schnee3' },             // Schneezwerg: Kopf mit Helm
+  'Δ': { boden: 'schnee', fest: true, objekt: 'schneetanne' },
+  'Λ': { boden: 'schnee', fest: true, objekt: 'schneefels' },
+  'Σ': { boden: 'schnee', fest: true, objekt: 'laterne', licht: [[0, -24]], leuchtet: 45 },
+  'Π': { fest: true, objekt: 'tisch', breite: 2 },                   // Festtisch (draussen)
+  'Ψ': { fest: true, objekt: 'kuchen', breite: 2 },
+  'Γ': { objekt: 'schafgatter' },                                    // offenes Gatter (begehbar)
+
   // Einrichtung der Häuser im Dorf (Innenräume)
   'β': { boden: 'holzboden', fest: true, objekt: 'bett', hoehe: 2 },
   'τ': { boden: 'holzboden', fest: true, objekt: 'tisch', breite: 2 },
