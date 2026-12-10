@@ -99,9 +99,15 @@ wächst sichtbar: Gemüsegarten, Laternen, ein Nest für Füürio, Steinhaus und
 
 | Missionsbrett | Zuhause mit Turm, Garten und Laternen |
 |---|---|
-| ![Missionsbrett 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionsbrett.png) | ![Zuhause 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/zuhause.png) |
+| ![Missionsbrett 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionsbrett.png) | ![Zuhause 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/verlauf/2026-12-10-ehrengarde/zuhause.png) |
 | **Kuchen für die Königin** | **Das Winterfest** |
 | ![Schlossgarten 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/schlossgarten.png) | ![Winterdorf 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/winterdorf.png) |
+| **Der Staudamm** | **Die Schafweide** |
+| ![Staudamm 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionen/damm.png) | ![Schafweide 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionen/weide.png) |
+| **Der Nebelwald** | **Die Mühle** |
+| ![Nebelwald 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionen/nebelwald.png) | ![Mühle 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionen/muehle.png) |
+| **Die Trollbrücke** | **Zuhause im Wald (danach umgezogen)** |
+| ![Trollbrücke 10.12.](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/missionen/trollbruecke.png) | ![Zuhause im Wald](https://raw.githubusercontent.com/GSB-Deleven/Game-Der_Grosse_Zwerg/main/docs/bilder/zuhause.png) |
 
 ---
 
