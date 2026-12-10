@@ -47,7 +47,7 @@ Auf dem Marktplatz kommt die Königin herunter – und ernennt die beiden zu **E
 Abspann: «Spielidee und Wünsche: Liv».
 
 ## Kapitel 6 – Die Ehrengarde (hört nie auf)
-Nach dem Abspann geht es weiter: Der Grosse Zwerg und Füürio wohnen zusammen gleich neben dem Schloss.
+Nach dem Abspann geht es weiter: Der Grosse Zwerg und Füürio wohnen zusammen auf einer Lichtung im Wald.
 Am Anfang ist ihr **Zuhause** nur ein Zelt. Am **Missionsbrett** wählt man eine Mission (Bildkarten, werden vorgelesen).
 Jede Mission bringt eine **Belohnung**: Das Zuhause wird grösser (Zelt → Holzhütte → Steinhaus → Haus mit Turm), auf dem Hof
 kommt etwas dazu (Gemüsegarten, Laternen, Nest für Füürio) oder es gibt neue Kleider
